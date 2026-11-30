@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowchart Sampling Audit (Chapter 17)</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#1d2430; --card:#ffffff; --border:#d9dee7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --fg:#e8ebf0; --card:#1d222a; --border:#343b47; }
+  }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size:1.3rem; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px;
+          padding:20px; overflow-x:auto; }
+  .mermaid { display:flex; justify-content:center; }
+  button { margin-top:16px; padding:8px 14px; border-radius:8px; border:1px solid var(--border);
+           background:var(--card); color:var(--fg); cursor:pointer; font-size:.9rem; }
+</style>
+</head>
+<body>
+  <h1>Flowchart Sampling Audit (Chapter 17)</h1>
+  <div class="card">
+<pre class="mermaid">
+flowchart TD
+    subgraph START ["INPUT & PERENCANAAN"]
+        A["Nilai Saldo Akun Tercatat"] --> B["Tolerable Misstatement (TM) & ARIA"]
+    end
+
+    subgraph METODE ["3 PILAR METODE SAMPLING AUDIT (CHAPTER 17)"]
+        direction TB
+        M1["1. Nonstatistical Sampling"]
+        M2["2. Monetary Unit Sampling (MUS)"]
+        M3["3. Variables Sampling (Difference Estimation)"]
+    end
+
+    subgraph PROCESS ["ALUR 14 LANGKAH SAMPLING AUDIT"]
+        P1["Phase I: Plan the Sample (Langkah 1-9)"]
+        P2["Phase II: Select & Perform (Langkah 10-11)"]
+        P3["Phase III: Evaluate Results (Langkah 12-14)"]
+    end
+
+    subgraph OUTPUT ["KEPUTUSAN PENERIMAAN POPULASI"]
+        O1["Populasi Diterima<br/>(Wajar Tanpa Salah Saji Material)"]
+        O2["Populasi Ditolak<br/>(Lakukan Pengujian Tambahan / Penyesuaian Client)"]
+    end
+
+    START --> METODE
+    METODE --> PROCESS
+    P1 --> P2 --> P3
+    P3 -->|Bound / Confidence Limit <= TM| O1
+    P3 -->|Bound / Confidence Limit > TM| O2
+</pre>
+  </div>
+  <button onclick="window.print()">Cetak / Simpan PDF</button>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+                       flowchart: { useMaxWidth: true, htmlLabels: true } });
+</script>
+</body>
+</html>
