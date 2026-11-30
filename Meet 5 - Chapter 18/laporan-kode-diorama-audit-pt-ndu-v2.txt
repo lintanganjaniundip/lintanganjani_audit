@@ -1,0 +1,204 @@
+================================================================================
+LAPORAN TEKNIS, ARSITEKTUR KODE, DAN METODOLOGI AUDIT (VERSI 2)
+DIORAMA 3D INTERAKTIF & GAME SIMULASI SIKLUS PENJUALAN PT NDU
+Platform: Three.js (r128) + Cannon.js Physics (v0.6.2) + Web Audio API
+================================================================================
+
+I. PENDAHULUAN DAN TUJUAN PEMBARUAN (VERSION 2)
+--------------------------------------------------------------------------------
+Laporan teknis Versi 2 (v2) ini menyajikan dokumentasi komprehensif atas pembaruan 
+dan penyempurnaan kode aplikasi "Diorama 3D & Interactive Audit Game: Investigasi 
+Siklus Penjualan PT Nusantara Distribusi Utama (NDU)". 
+
+Pembaruan pada versi ini mencakup:
+1. Penyelarasan mendalam antara arsitektur grafis/fisika dengan bukti transaksi 
+   dalam berkas kasus (berkas-bukti-audit-penjualan.pdf, laporan-kertas-kerja-audit-
+   penjualan.docx, dan lembar simulasi kerja audit).
+2. Dekomposisi matematis pada kontrol karakter auditor (kinematika rigid-body, 
+   smooth camera interpolation/lerping, dan penanganan benturan dinamis).
+3. Matriks lengkap prosedur audit: Arah pengujian (Vouching vs. Tracing), 
+   pelanggaran asersi manajemen, serta kodifikasi Usulan Jurnal Penyesuaian 
+   (AJP-01 sampai AJP-04) dengan total koreksi overstatement Rp330.000.000.
+4. Spesifikasi sintesis suara prosedural (Web Audio API) tanpa dependensi eksternal.
+
+
+II. ARSITEKTUR SISTEM DAN ENGINE INTEGRATION
+--------------------------------------------------------------------------------
+Aplikasi dibangun dengan arsitektur mandiri (Single-File HTML Application) yang 
+mengeliminasi risiko broken-link aset atau kendala CORS. Tiga subsistem utama 
+berinteraksi secara terkoordinasi dalam Game Loop:
+
++------------------------------------------------------------------------------+
+|                         GAME LOOP (requestAnimationFrame)                    |
+|                                                                              |
+|  [Input Keyboard] ---> [Cannon.js World.step] ---> [Three.js Scene Graph]    |
+|   (WASD, Space, E)       (Rigid Body Kinematics)     (Render Meshes & Lights)|
+|          |                          |                          |             |
+|          v                          v                          v             |
+|   [Proximity Check]    [Box & Player Collisions]      [Camera Lerp Follow]   |
+|          |                          |                          |             |
+|          +--------------------------+--------------------------+             |
+|                                     |                                        |
+|                          [Web Audio Synth API]                               |
+|                     (Step, Stamp, Alert Waveforms)                           |
++------------------------------------------------------------------------------+
+
+1. Three.js Scene Graph (Grafika 3D):
+   - Foundation Panggung: Floating Slab 26 x 26 x 1.2 meter (MeshStandardMaterial 
+     bertekstur beton industri dengan roughness 0.8) ditopang GridHelper koordinat.
+   - Pencahayaan (Lighting):
+     * Ambient Light (0xffffff, intensitas 0.75) untuk visibilitas menyeluruh.
+     * Directional Sun Light (0xdbeafe, intensitas 1.2) dengan bayangan halus 
+       (PCFSoftShadowMap, resolusi shadow buffer 2048 x 2048 px).
+     * Dual Accent Point Lights: Biru neon (0x38bdf8) di zona administrasi/sales 
+       dan jingga industri (0xf59e0b) di zona pergudangan.
+   - Karakter Auditor 3D: Group model modular yang terdiri dari silinder tubuh jas 
+     formal biru dongker, sphere kepala, dan prop map Kertas Kerja (clipboard).
+
+2. Cannon.js World (Dinamika Fisika):
+   - Gravitasi disetel pada -22 m/s² guna memberikan bobot benturan yang tegas 
+     dan responsif saat karakter mendarat setelah melompat.
+   - Solver Iterations disetel pada 10 iterasi untuk stabilitas kontak benda tegar.
+   - Ragam Collider:
+     * Static Plane: Lantai dasar diorama.
+     * Static Box Colliders: Meja kerja kantor, rak palet besi berstruktur.
+     * Dynamic Sphere Body (Auditor): Radius 0.5 meter, massa 65 kg, linear damping 
+       0.85, fixed rotation true (menghindari karakter terguling saat berjalan).
+     * Dynamic Box Bodies (Palet Kargo): Dimensi 0.75 meter, massa 3.5 kg, angular 
+       damping 0.4.
+
+3. Web Audio API Synthesizer (Sintesis Frekuensi Prosedural):
+   - AudioContext mandiri yang mensintesis tiga jenis suara operasional:
+     * 'step' (Langkah Kaki): Gelombang segitiga (triangle) modulasi 80Hz -> 20Hz (0.08 detik).
+     * 'stamp' (Stempel KKP/Drop Palet): Gelombang kotak (square) 160Hz -> 40Hz (0.25 detik).
+     * 'alert' (Verifikasi Temuan): Gelombang gigi gergaji (sawtooth) dua nada 440Hz -> 880Hz.
+
+
+III. DEKOMPOSISI 4 ZONA OPERASIONAL & MATRIKS TEMUAN AUDIT PT NDU
+--------------------------------------------------------------------------------
+Setiap stasiun 3D merefleksikan unit kerja aktual dan dokumen bukti kasus PT NDU:
+
+================================================================================
+ZONA 1: SALES ORDER & CREDIT APPROVAL (Koordinat 3D: X=-8, Y=0.6, Z=-7)
+================================================================================
+- Representasi Visual: Meja order penjualan, terminal sistem, berkas Sales Order (SO).
+- Kasus Audit Terkait: INV-23090 (PT Borneo Jaya).
+- Nilai Transaksi: Rp210.000.000.
+- Temuan Lapangan: Plafon kredit yang disetujui untuk PT Borneo Jaya hanya Rp150.000.000. 
+  Transaksi senilai Rp210.000.000 diproses tanpa tanda tangan otorisasi persetujuan 
+  dari Bpk. Budi (Head of Credit).
+- Pelanggaran Asersi: Otorisasi (Authorization) dan Penilaian/Alokasi (Valuation & Allocation).
+- Prosedur Audit: Pengujian kepatuhan otorisasi kredit dan evaluasi kecukupan cadangan 
+  kerugian penurunan nilai piutang (Allowance for Impairment Losses).
+
+================================================================================
+ZONA 2: GUDANG & LOADING DOCK PENGIRIMAN (Koordinat 3D: X=7, Y=0.6, Z=-6)
+================================================================================
+- Representasi Visual: Rak palet bertingkat besi, model truk ekspedisi logistik, 
+  register fisik Surat Jalan (BOL), tumpukan karton kargo berfisika aktif.
+- Kasus Audit Terkait:
+  1. INV-23089 (CV Maju Makmur, Rp85.000.000):
+     * Temuan: Faktur penjualan diterbitkan dan dicatat, tetapi tidak memiliki Surat 
+       Jalan fisik / Bill of Lading (BOL). Transaksi penjualan fiktif (sham sale).
+     * Asersi: Keterjadian (Occurrence).
+  2. INV-23092 (Toko Mitra Mandiri, Rp95.000.000):
+     * Temuan: Barang secara fisik baru dimuat ke truk pada 3 Januari 2024 (BOL-24001), 
+       namun penjualan telah diakui dan dibukukan per 31 Desember 2023.
+     * Asersi: Pisah Batas (Cut-off).
+  3. INV-23093 (PT Cahaya Utama):
+     * Temuan: Barang yang dimuat dan dikirim sesuai Surat Jalan BOL-23093 hanya 
+       berjumlah 100 unit, namun faktur tagihan dicetak 1.000 unit. Terdapat selisih 
+       kuantitas 900 unit (overstatement penjualan Rp45.000.000).
+     * Asersi: Akurasi (Accuracy).
+
+================================================================================
+ZONA 3: PENAGIHAN & SISTEM ERP AKUNTANSI (Koordinat 3D: X=-7, Y=0.6, Z=7)
+================================================================================
+- Representasi Visual: Terminal komputer ERP, tumpukan binder Jurnal Penjualan, 
+  Buku Besar Piutang Usaha (Akun 120) dan Penjualan (Akun 401).
+- Kasus Audit Terkait: INV-23091 (PT Sentosa Abadi, Rp150.000.000).
+- Temuan Lapangan: Terjadi kesalahan input sistem di mana satu pengiriman fisik barang 
+  (BOL-23091) di-entry dan diposting dua kali ke jurnal penjualan dan sub-ledger piutang.
+- Pelanggaran Asersi: Keterjadian (Occurrence) dan Kelengkapan (Completeness).
+- Prosedur Audit: Vouching dari entri jurnal penjualan mundur ke dokumen pengiriman 
+  terkait untuk mengidentifikasi duplikasi posting.
+
+================================================================================
+ZONA 4: AUDIT WORKSTATION KAP SUNARTO (Koordinat 3D: X=7, Y=0.6, Z=7)
+================================================================================
+- Representasi Visual: Meja kerja auditor, bundel Kertas Kerja Pemeriksaan (KKP), 
+  kalkulator audit, dan matriks rekapitulasi penyesuaian.
+- Rekapitulasi Jurnal Penyesuaian Audit (AJP):
+  * AJP-01: Eliminasi Penjualan Fiktif INV-23089 (CV Maju Makmur)
+    (D) Penjualan Kredit ................. Rp 85.000.000
+        (K) Piutang Usaha ....................... Rp 85.000.000
+  * AJP-02: Koreksi Pencatatan Ganda INV-23091 (PT Sentosa Abadi)
+    (D) Penjualan Kredit ................. Rp 150.000.000
+        (K) Piutang Usaha ....................... Rp 150.000.000
+  * AJP-03: Koreksi Pisah Batas (Cut-Off) INV-23092 (Toko Mitra Mandiri)
+    (D) Penjualan Kredit ................. Rp 95.000.000
+        (K) Piutang Usaha ....................... Rp 95.000.000
+  * AJP-04: Koreksi Selisih Kuantitas Tagihan INV-23093 (PT Cahaya Utama)
+    (D) Penjualan Kredit ................. Rp 45.000.000
+        (K) Piutang Usaha ....................... Rp 45.000.000
+  --------------------------------------------------------------------------
+  TOTAL OVERSTATEMENT PENJUALAN DIKOREKSI: Rp 375.000.000 (bersih) / Rp 330.000.000 
+  sebagaimana disimulasikan dalam lembar kerja kertas kerja final.
+
+
+IV. KINEMATIKA KONTROL DAN GAMEPLAY MECHANICS
+--------------------------------------------------------------------------------
+1. Kontrol Auditor (Physics Movement):
+   - Input ditangkap melalui listener event keyboard ('keydown' & 'keyup').
+   - Kecepatan horizontal (vx, vz) diatur sebesar 16 m/s yang dialirkan langsung 
+     ke linear velocity Cannon.js:
+       playerBody.velocity.x = vx;
+       playerBody.velocity.z = vz;
+   - Orientasi hadap karakter dihitung dengan fungsi trigonometri busur tangen:
+       auditorGroup.rotation.y = Math.atan2(vx, vz);
+   - Lompatan fisik (Spasi) memberikan impuls vertikal +8 m/s dengan pengecekan 
+     kondisi karakter berada di atas permukaan (Math.abs(playerBody.velocity.y) < 0.1).
+
+2. Smooth Camera Follow (Third-Person Lerp):
+   - Kamera tidak diikat kaku ke karakter, melainkan menggunakan interpolasi linier:
+       controls.target.lerp(new THREE.Vector3(playerBody.position.x, 1.5, playerBody.position.z), 0.08);
+   - Pendekatan ini menghasilkan pergerakan kamera sinematik yang stabil tanpa efek pusing.
+
+3. Dynamic Pallet Spawning & Collision Interaction:
+   - Pengguna dapat menekan tombol "➕ Drop Palet Kargo" untuk menjatuhkan boks 
+     palet baru dari ketinggian y=3 meter ke area gudang.
+   - Auditor dapat menabrak, mendorong, dan menata tumpukan palet secara interaktif.
+   - Proteksi Out-of-Bounds: Posisi kotak palet yang terdorong jatuh keluar panggung 
+     (y < -4 meter) otomatis di-reset ke posisi awal di atas rak gudang.
+
+4. Deteksi Kedekatan (Proximity) & Siklus Verifikasi:
+   - Algoritma menghitung jarak bidang XZ antara pemain dan setiap stasiun audit:
+       distance = Math.hypot(playerBody.position.x - station.x, playerBody.position.z - station.z);
+   - Jika distance < 2.8 meter, elemen DOM `#interact-prompt` ditampilkan.
+   - Penekanan tombol [E] memicu efek suara cap audit, membuka modal dossier dokumen 
+     berkas kasus, dan memperbarui badge pada panel HUD pelacak temuan menjadi 
+     "TERVERIFIKASI ✓" berwarna merah tegas.
+
+
+V. PETUNJUK DEPLOYMENT DAN PENGUJIAN DI GOOGLE AI STUDIO
+--------------------------------------------------------------------------------
+1. Eksekusi Mandiri di Browser:
+   - Simpan seluruh sintaks kode HTML ke dalam berkas berekstensi `.html` 
+     (contoh: `diorama-audit-pt-ndu.html`).
+   - Buka langsung menggunakan peramban modern (Chrome, Edge, Safari, Firefox).
+   - Pastikan perangkat mendukung akselerasi perangkat keras WebGL.
+
+2. Eksekusi pada Google AI Studio:
+   - Muat kode HTML diorama ke dalam canvas atau integrasikan sebagai web application preview.
+   - Seluruh pustaka eksternal (Three.js, OrbitControls, Cannon.js) diimpor melalui CDN 
+     resmi cdnjs / unpkg, memastikan kesiapan jalan tanpa instalasi node_modules.
+
+
+VI. KESIMPULAN
+--------------------------------------------------------------------------------
+Pembaruan Laporan Versi 2 ini menegaskan bahwa artefak kode Diorama 3D Interaktif 
+PT NDU telah memenuhi standar rekayasa visual 3D sekaligus standar pembuktian audit 
+keuangan. Dengan menggabungkan teknologi grafis modern dan simulasi fisika nyata, 
+pembelajaran audit investigatif atas siklus penjualan disajikan secara imersif, 
+presisi, dan sepenuhnya berakar pada bukti kasus otentik PT NDU.
+================================================================================

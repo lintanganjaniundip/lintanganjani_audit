@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Diorama Audit 3D — Investigasi Siklus Penjualan PT Nusantara Distribusi Utama</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e6eff2;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fdeceb;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-soft: #e6f2ec;
+      --warning: #b56c00;
+      --warning-soft: #fcf1db;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* 3D HUD dark scrim tokens */
+      --hud-surface: rgba(23, 24, 26, 0.86);
+      --hud-surface-hover: rgba(31, 78, 95, 0.94);
+      --hud-text: #faf9f5;
+      --hud-muted: #c4bfb2;
+      --hud-border: rgba(250, 249, 245, 0.22);
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.15rem);
+      --headline-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --toast-shadow: 0 8px 24px rgba(23, 24, 26, 0.25);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .app-shell * {
+      min-width: 0;
+    }
+
+    /* Dossier Header */
+    .dossier-header {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .header-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+      max-width: 72ch;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: var(--tertiary-soft);
+    }
+
+    .btn-danger {
+      background: var(--error-soft);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+    }
+
+    /* Top KPI & Station Strip */
+    .kpi-station-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .station-nav-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: 0.7rem 0.9rem;
+      display: grid;
+      gap: 0.3rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+      position: relative;
+    }
+
+    .station-nav-card:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+
+    .station-nav-card.is-active {
+      border-color: var(--primary);
+      box-shadow: inset 0 3px 0 0 var(--primary-container);
+      background: var(--surface-container-low);
+    }
+
+    .station-nav-card.is-complete {
+      box-shadow: inset 0 3px 0 0 var(--positive);
+    }
+
+    .station-nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+    }
+
+    .status-chip {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--badge-radius);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .chip-pending {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .chip-progress {
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+    }
+
+    .chip-done {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .chip-alert {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    .station-nav-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .station-nav-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    /* Main Interactive Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.95fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    /* 3D Diorama Viewport Card */
+    .viewport-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.65rem var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--card-border);
+    }
+
+    .viewport-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .mini-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+
+    .mini-stat-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .mini-stat-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .mini-stat-val.is-danger {
+      color: var(--error);
+    }
+
+    .mini-stat-val.is-positive {
+      color: var(--positive);
+    }
+
+    .diorama-stage-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 580px;
+      background: var(--surface-container-high);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #diorama-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #diorama-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Projected 3D Labels */
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .world-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: var(--hud-surface);
+      color: var(--hud-text);
+      border: 1px solid var(--hud-border);
+      border-radius: var(--badge-radius);
+      padding: 0.25rem 0.5rem;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .world-label:hover {
+      background: var(--hud-surface-hover);
+      transform: translate(-50%, -108%);
+    }
+
+    .world-label .dot-badge {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary-container);
+      flex-shrink: 0;
+    }
+
+    .world-label.is-done .dot-badge {
+      background: var(--positive);
+    }
+
+    .world-label.is-near {
+      border-color: var(--primary-container);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+
+    /* HUD Overlays on 3D Canvas */
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      z-index: 5;
+      display: grid;
+      gap: var(--space-xs);
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .hud-zone-banner {
+      background: var(--hud-surface);
+      color: var(--hud-text);
+      border: 1px solid var(--hud-border);
+      border-radius: var(--rounded);
+      padding: 0.5rem 0.75rem;
+      display: grid;
+      gap: 0.2rem;
+      pointer-events: auto;
+    }
+
+    .hud-zone-kicker {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--primary-container);
+      letter-spacing: 0.06em;
+    }
+
+    .hud-zone-name {
+      font-weight: 700;
+      font-size: 0.875rem;
+      line-height: 1.2;
+    }
+
+    .hud-zone-hint {
+      font-size: 0.75rem;
+      color: var(--hud-muted);
+    }
+
+    .hud-prompt-btn {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.75rem;
+      font-weight: 700;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: auto;
+      width: fit-content;
+    }
+
+    .hud-prompt-btn:hover {
+      background: var(--surface-container-low);
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xs);
+    }
+
+    .hud-btn-group {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .hud-mini-btn {
+      background: var(--hud-surface);
+      color: var(--hud-text);
+      border: 1px solid var(--hud-border);
+      border-radius: var(--rounded);
+      min-height: 36px;
+      padding: 0.3rem 0.6rem;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .hud-mini-btn:hover {
+      background: var(--hud-surface-hover);
+    }
+
+    /* Virtual Gamepad Overlay */
+    .hud-bottom-controls {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .dpad-cluster {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .dpad-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--hud-border);
+      background: var(--hud-surface);
+      color: var(--hud-text);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .dpad-btn:active, .dpad-btn.is-pressed {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .action-cluster {
+      display: flex;
+      gap: var(--space-xs);
+      pointer-events: auto;
+    }
+
+    .action-pad-btn {
+      min-width: 68px;
+      height: 44px;
+      padding: 0 0.75rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--hud-border);
+      background: var(--hud-surface);
+      color: var(--hud-text);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      touch-action: none;
+    }
+
+    .action-pad-btn.is-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .action-pad-btn:active {
+      transform: scale(0.96);
+    }
+
+    .viewport-footer {
+      padding: 0.55rem var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .kbd-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .kbd {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-bottom-width: 2px;
+      border-radius: 3px;
+      padding: 0.08rem 0.38rem;
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Right Inspector & KKP Panel */
+    .dossier-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      max-height: 700px;
+      overflow: hidden;
+    }
+
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--surface-container);
+      border-bottom: var(--card-border);
+    }
+
+    .panel-tab {
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .panel-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .panel-tab.is-active {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-bottom-color: var(--primary-container);
+    }
+
+    .panel-scroll {
+      overflow-y: auto;
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-xs);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: 0.75rem var(--space-md);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      font-size: 0.84rem;
+    }
+
+    /* Evidence & Sample Cards */
+    .sample-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .sample-card {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.75rem;
+      background: var(--surface-container-low);
+      display: grid;
+      gap: 0.45rem;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .sample-card.is-anomaly-flagged {
+      border-color: var(--positive);
+      background: var(--positive-soft);
+    }
+
+    .sample-card.is-suspect {
+      border-left: 4px solid var(--error);
+    }
+
+    .sample-card.is-valid-base {
+      border-left: 4px solid var(--positive);
+    }
+
+    .sample-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .sample-id {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      color: var(--secondary);
+    }
+
+    .sample-amount {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .sample-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .doc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .doc-chip {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 0.14rem 0.45rem;
+      border-radius: var(--badge-radius);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .doc-chip.is-missing {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .doc-chip.is-ok {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    /* KKP & AJP Interactive Form */
+    .case-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .case-pill-btn {
+      min-height: 36px;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .case-pill-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .case-pill-btn.is-verified {
+      border-color: var(--positive);
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .case-pill-btn.is-selected.is-verified {
+      background: var(--positive);
+      color: var(--on-error);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .field-control {
+      width: 100%;
+      min-height: 40px;
+      padding: 0.45rem 2rem 0.45rem 0.65rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.84rem;
+    }
+
+    .field-control:focus {
+      border-color: var(--secondary);
+      outline: 2px solid var(--secondary-soft);
+    }
+
+    .feedback-box {
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+    }
+
+    .feedback-box.is-success {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .feedback-box.is-error {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Tables & Audit Risk Matrix */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    thead th {
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 0.55rem 0.6rem;
+      border-bottom: var(--section-rule);
+      color: var(--on-surface);
+    }
+
+    tbody td {
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .risk-formula {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+      text-align: center;
+    }
+
+    .risk-box {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.5rem 0.35rem;
+      background: var(--surface-container-low);
+    }
+
+    .risk-box-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .risk-box-val {
+      font-weight: 700;
+      font-size: 0.875rem;
+      margin-top: 0.15rem;
+    }
+
+    /* Lower Reference Band: Methodology & Program Audit */
+    .methodology-band {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .flow-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+    }
+
+    .flow-node {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: 0.28rem 0.5rem;
+      border-radius: var(--badge-radius);
+      font-weight: 600;
+    }
+
+    .flow-node.is-highlight {
+      border-color: var(--secondary);
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: var(--space-lg);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary-container);
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 50;
+      box-shadow: var(--toast-shadow);
+      pointer-events: none;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .dossier-panel {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .kpi-station-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .methodology-band {
+        grid-template-columns: 1fr;
+      }
+      .diorama-stage-wrap {
+        min-height: 430px;
+        height: 440px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+      }
+      .kpi-station-strip {
+        grid-template-columns: 1fr;
+      }
+      .risk-formula {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">
+            <i data-lucide="shield-check" style="width:14px;height:14px;" aria-hidden="true"></i>
+            SIMULASI AUDIT 3D
+          </span>
+          <span class="dossier-meta">KAP SUNARTO &amp; REKAN · PT NUSANTARA DISTRIBUSI UTAMA (31 DES 2023) · SA 315 / SA 330 / SA 500</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btn-audio-toggle" class="btn btn-secondary btn-sm">
+            <i data-lucide="volume-2" style="width:15px;height:15px;" aria-hidden="true"></i>
+            <span id="audio-status-text">Audio: Siap</span>
+          </button>
+          <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">
+            <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+            Ekspor KKP &amp; AJP (CSV)
+          </button>
+          <button type="button" id="btn-reset-progress" class="btn btn-danger btn-sm">
+            <i data-lucide="rotate-ccw" style="width:15px;height:15px;" aria-hidden="true"></i>
+            <span id="reset-btn-label">Reset Simulasi</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-main">
+        <div>
+          <h1 class="title">Investigasi Siklus Penjualan &amp; Penagihan — Diorama 3D Interaktif</h1>
+          <p class="standfirst">
+            Kendalikan asisten auditor menelusuri 4 stasiun operasional PT NDU dengan simulasi fisika <em>rigid body</em>, temukan 5 penyimpangan dokumen sumber (INV-23089 s/d INV-23093), dan verifikasi usulan Jurnal Penyesuaian Audit (AJP).
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 STATION NAV CARDS -->
+    <section aria-label="Navigasi 4 Stasiun Audit" class="kpi-station-strip">
+      <button type="button" id="nav-station-1" class="station-nav-card is-active" data-station="1">
+        <div class="station-nav-top">
+          <span class="index-num">STASIUN 01</span>
+          <span id="badge-st-1" class="status-chip chip-pending">Belum Diperiksa</span>
+        </div>
+        <div class="station-nav-title">Order Penjualan &amp; Otorisasi Kredit</div>
+        <div class="station-nav-sub">
+          <span>Fokus: SO, Form CA &amp; Limit</span>
+          <span id="count-st-1">0/1 temuan</span>
+        </div>
+      </button>
+
+      <button type="button" id="nav-station-2" class="station-nav-card" data-station="2">
+        <div class="station-nav-top">
+          <span class="index-num">STASIUN 02</span>
+          <span id="badge-st-2" class="status-chip chip-pending">Belum Diperiksa</span>
+        </div>
+        <div class="station-nav-title">Gudang Logistik &amp; Loading Dock</div>
+        <div class="station-nav-sub">
+          <span>Fokus: Fisik Palet &amp; BOL</span>
+          <span id="count-st-2">0/3 temuan</span>
+        </div>
+      </button>
+
+      <button type="button" id="nav-station-3" class="station-nav-card" data-station="3">
+        <div class="station-nav-top">
+          <span class="index-num">STASIUN 03</span>
+          <span id="badge-st-3" class="status-chip chip-pending">Belum Diperiksa</span>
+        </div>
+        <div class="station-nav-title">Penagihan &amp; Sistem ERP Akuntansi</div>
+        <div class="station-nav-sub">
+          <span>Fokus: Jurnal &amp; Lapping</span>
+          <span id="count-st-3">0/1 temuan</span>
+        </div>
+      </button>
+
+      <button type="button" id="nav-station-4" class="station-nav-card" data-station="4">
+        <div class="station-nav-top">
+          <span class="index-num">STASIUN 04</span>
+          <span id="badge-st-4" class="status-chip chip-pending">Menunggu Bukti</span>
+        </div>
+        <div class="station-nav-title">Stasiun KKP KAP Sunarto &amp; Rekan</div>
+        <div class="station-nav-sub">
+          <span>Fokus: Verifikasi AJP &amp; Risiko</span>
+          <span id="count-st-4">0/5 AJP</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- MAIN 3D + INSPECTOR WORKSPACE -->
+    <main class="workspace-grid">
+      <!-- LEFT: 3D DIORAMA & PHYSICS -->
+      <section class="viewport-card" aria-label="Diorama 3D Operasional PT NDU">
+        <div class="viewport-toolbar">
+          <div class="viewport-metrics">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Bukti Lapangan:</span>
+              <span id="kpi-clues" class="mini-stat-val">0 / 5</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">KKP &amp; AJP Terverifikasi:</span>
+              <span id="kpi-verified" class="mini-stat-val">0 / 5</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Total Koreksi AJP:</span>
+              <span id="kpi-ajp-total" class="mini-stat-val is-danger">Rp 0</span>
+            </div>
+          </div>
+          <div class="hud-btn-group">
+            <button type="button" id="btn-teleport-station" class="btn btn-gold btn-sm">
+              <i data-lucide="compass" style="width:14px;height:14px;" aria-hidden="true"></i>
+              Pindah ke Stasiun Aktif
+            </button>
+          </div>
+        </div>
+
+        <div id="diorama-container" class="diorama-stage-wrap">
+          <canvas id="diorama-canvas"></canvas>
+          <div id="labels-layer"></div>
+
+          <!-- Top-Left Zone Status -->
+          <div class="hud-top-left">
+            <div class="hud-zone-banner">
+              <div id="hud-zone-kicker" class="hud-zone-kicker">ZONA OPERASIONAL PT NDU</div>
+              <div id="hud-zone-title" class="hud-zone-name">Lobi Tengah — Siklus Penjualan</div>
+              <div id="hud-zone-hint" class="hud-zone-hint">Gunakan WASD untuk berjalan ke Stasiun 01–04 atau dorong kotak kargo di gudang.</div>
+            </div>
+            <button type="button" id="btn-hud-interact" class="hud-prompt-btn hidden">
+              <i data-lucide="file-search" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span id="hud-interact-text">Tekan [E] Periksa Stasiun</span>
+            </button>
+          </div>
+
+          <!-- Top-Right Camera Controls -->
+          <div class="hud-top-right">
+            <div class="hud-btn-group">
+              <button type="button" id="btn-cam-mode" class="hud-mini-btn" title="Ganti Mode Kamera">
+                Kamera: Ikuti Auditor
+              </button>
+              <button type="button" id="btn-cam-reset" class="hud-mini-btn" title="Reset Sudut Kamera (R)">
+                Reset [R]
+              </button>
+              <button type="button" id="btn-toggle-touchpad" class="hud-mini-btn" title="Tampilkan/Sembunyikan Kontrol Layar">
+                Pad Layar
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Touch / Mouse Gamepad -->
+          <div id="virtual-gamepad" class="hud-bottom-controls">
+            <div class="dpad-cluster" aria-label="Kontrol Gerak Virtual">
+              <div></div>
+              <button type="button" id="pad-up" class="dpad-btn" aria-label="Maju (W)">W</button>
+              <div></div>
+              <button type="button" id="pad-left" class="dpad-btn" aria-label="Kiri (A)">A</button>
+              <button type="button" id="pad-down" class="dpad-btn" aria-label="Mundur (S)">S</button>
+              <button type="button" id="pad-right" class="dpad-btn" aria-label="Kanan (D)">D</button>
+            </div>
+            <div class="action-cluster">
+              <button type="button" id="pad-jump" class="action-pad-btn" aria-label="Lompat (Spasi)">
+                Lompat [Spasi]
+              </button>
+              <button type="button" id="pad-interact" class="action-pad-btn is-primary" aria-label="Periksa Stasiun (E)">
+                Periksa [E]
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="viewport-footer">
+          <div class="kbd-legend">
+            <span><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> / Panah: Gerak</span>
+            <span><span class="kbd">Spasi</span>: Lompat</span>
+            <span><span class="kbd">Shift</span>: Lari</span>
+            <span><span class="kbd">E</span>: Buka Stasiun</span>
+            <span><span class="kbd">Drag</span>: Putar Kamera · <span class="kbd">Scroll</span>: Zoom</span>
+          </div>
+          <span id="physics-telemetry" class="dossier-meta">POSISI: (0.0, 0.0) · RIGID BODY AKTIF</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: AUDIT DOSSIER & KKP WORKBENCH -->
+      <aside class="dossier-panel" aria-label="Panel Dossier Audit dan KKP">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" id="tab-btn-station" class="panel-tab is-active" role="tab" aria-selected="true">
+            <i data-lucide="folder-search" style="width:15px;height:15px;" aria-hidden="true"></i>
+            Dossier Stasiun
+          </button>
+          <button type="button" id="tab-btn-kkp" class="panel-tab" role="tab" aria-selected="false">
+            <i data-lucide="clipboard-check" style="width:15px;height:15px;" aria-hidden="true"></i>
+            KKP &amp; Usulan AJP
+          </button>
+          <button type="button" id="tab-btn-ledger" class="panel-tab" role="tab" aria-selected="false">
+            <i data-lucide="landmark" style="width:15px;height:15px;" aria-hidden="true"></i>
+            Neraca &amp; Risiko
+          </button>
+        </div>
+
+        <div class="panel-scroll">
+          <!-- TAB 1: STATION DOSSIER -->
+          <div id="tab-panel-station">
+            <div class="section-head">
+              <div>
+                <span id="station-dossier-code" class="index-num">STASIUN 01 · PENGENDALIAN AWAL</span>
+                <h2 id="station-dossier-title" class="section-title">Order Penjualan &amp; Otorisasi Kredit</h2>
+              </div>
+            </div>
+
+            <div id="station-dossier-desc" class="aside-box">
+              Memeriksa Customer Order (SO), persetujuan Manajer Kredit (Bpk. Budi), serta kecukupan batas kredit pelanggan pada sub-ledger piutang sebelum barang disiapkan gudang.
+            </div>
+
+            <div id="station-sample-container" class="sample-list"></div>
+          </div>
+
+          <!-- TAB 2: KKP & AJP VERIFICATION -->
+          <div id="tab-panel-kkp" class="hidden">
+            <div class="section-head">
+              <div>
+                <span class="index-num">KERTAS KERJA PEMERIKSAAN (REF: ARENS BAB 14)</span>
+                <h2 class="section-title">Verifikasi 5 Temuan &amp; Usulan AJP</h2>
+              </div>
+            </div>
+
+            <div class="aside-box">
+              Pilih nomor faktur bermasalah, cocokkan <strong>Arah Pengujian</strong>, <strong>Asersi</strong>, dan <strong>Usulan Jurnal Penyesuaian Audit (AJP)</strong> berdasarkan bukti yang ditemukan di Stasiun 01–03.
+            </div>
+
+            <div>
+              <div class="field-label" style="margin-bottom:0.35rem;">Pilih Sampel Anomali (INV-23089 s/d INV-23093):</div>
+              <div id="kkp-case-selector" class="case-selector"></div>
+            </div>
+
+            <div id="kkp-case-detail" class="sample-card"></div>
+
+            <form id="kkp-verify-form" class="form-grid">
+              <div class="field-group">
+                <label for="input-anomaly-type" class="field-label">1. Klasifikasi Temuan Audit</label>
+                <select id="input-anomaly-type" class="field-control">
+                  <option value="">— Pilih Jenis Anomali —</option>
+                  <option value="sham_sale">Penjualan Fiktif (Sham Sale tanpa BOL)</option>
+                  <option value="credit_bypass">Pelanggaran Limit &amp; Otorisasi Kredit</option>
+                  <option value="duplicate_entry">Pencatatan Ganda (Duplicate Entry di Jurnal)</option>
+                  <option value="cutoff_error">Kesalahan Pisah Batas (Cutoff Pengiriman Jan 2024)</option>
+                  <option value="quantity_diff">Selisih Kuantitas Fisik (Overbilling Faktur vs BOL)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="input-test-direction" class="field-label">2. Arah &amp; Prosedur Pengujian (TOC / STOT)</label>
+                <select id="input-test-direction" class="field-control">
+                  <option value="">— Pilih Prosedur Audit —</option>
+                  <option value="vouching_bol">Vouching (Mundur): Jurnal Penjualan ke Faktur &amp; BOL (Occurrence)</option>
+                  <option value="toc_credit">TOC Otorisasi: Inspeksi Form Approval Kredit &amp; Batas Limit</option>
+                  <option value="duplicate_check">STOT &amp; Urutan Faktur: Cek Duplikasi Jurnal vs 1 BOL (Accuracy/Occurrence)</option>
+                  <option value="cutoff_compare">Uji Pisah Batas (Timing): Bandingkan Tanggal Jurnal vs Tanggal BOL</option>
+                  <option value="recalc_bol">Rekalkulasi &amp; 3-Way Match: Kuantitas × Harga Faktur vs BOL (Accuracy)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="input-ajp-action" class="field-label">3. Rekomendasi Usulan AJP / Tindak Lanjut</label>
+                <select id="input-ajp-action" class="field-control">
+                  <option value="">— Pilih Jurnal Penyesuaian / Respon Audit —</option>
+                  <option value="ajp_rev_ar">(Dr) Penjualan Kredit (401) / (Cr) Piutang Usaha (120)</option>
+                  <option value="no_ajp_cr">Tanpa AJP Pembatalan — Revisi Control Risk (CR) ke Tinggi &amp; Evaluasi Penyisihan</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="input-ajp-amount" class="field-label">4. Nilai Koreksi Moneter AJP (Rp)</label>
+                <select id="input-ajp-amount" class="field-control">
+                  <option value="">— Pilih Nominal Koreksi AJP —</option>
+                  <option value="0">Rp 0 (Pengiriman sah; fokus revisi CR &amp; TDB Konfirmasi)</option>
+                  <option value="54000000">Rp 54.000.000 (Selisih 900 unit × Rp 60.000)</option>
+                  <option value="85000000">Rp 85.000.000 (Penuh 1 faktur fiktif tanpa BOL)</option>
+                  <option value="95000000">Rp 95.000.000 (Pengakuan prematur pengiriman 3 Jan 2024)</option>
+                  <option value="150000000">Rp 150.000.000 (Koreksi 1 entri duplikat faktur)</option>
+                </select>
+              </div>
+
+              <button type="submit" id="btn-submit-kkp" class="btn btn-primary">
+                <i data-lucide="check-circle-2" style="width:16px;height:16px;" aria-hidden="true"></i>
+                Simpan &amp; Verifikasi KKP Kasus Ini
+              </button>
+            </form>
+
+            <div id="kkp-feedback" class="feedback-box hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- TAB 3: FINANCIAL STATEMENTS & AUDIT RISK MODEL -->
+          <div id="tab-panel-ledger" class="hidden">
+            <div class="section-head">
+              <div>
+                <span class="index-num">DAMPAK SALDO &amp; BAB 16 (TDB)</span>
+                <h2 class="section-title">Ikhtisar Laporan Keuangan &amp; Risiko Audit</h2>
+              </div>
+            </div>
+
+            <div class="aside-box">
+              <strong>Model Risiko Audit (AR = IR × CR × PDR):</strong> Setiap AJP yang diverifikasi langsung mengoreksi saldo <em>Unadjusted</em> per 31 Des 2023. Temuan pelanggaran limit &amp; penjualan fiktif menaikkan <em>Control Risk</em> sehingga TDB konfirmasi piutang dan uji <em>lapping</em> wajib diperluas.
+            </div>
+
+            <div class="risk-formula">
+              <div class="risk-box">
+                <div class="risk-box-label">AR (Target)</div>
+                <div id="arm-ar" class="risk-box-val">Rendah (5%)</div>
+              </div>
+              <div class="risk-box">
+                <div class="risk-box-label">IR (Bawaan)</div>
+                <div id="arm-ir" class="risk-box-val">Tinggi</div>
+              </div>
+              <div class="risk-box">
+                <div class="risk-box-label">CR (Pengendalian)</div>
+                <div id="arm-cr" class="risk-box-val" style="color:var(--warning);">Sedang</div>
+              </div>
+              <div class="risk-box">
+                <div class="risk-box-label">PDR (Deteksi)</div>
+                <div id="arm-pdr" class="risk-box-val">Sedang</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Akun (31 Des 2023)</th>
+                    <th class="num">Unadjusted</th>
+                    <th class="num">Koreksi AJP</th>
+                    <th class="num">Audited</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-comparison-body"></tbody>
+              </table>
+            </div>
+
+            <div class="section-head">
+              <h3 class="section-title" style="font-size:1rem;">Daftar Usulan AJP Terverifikasi</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ref AJP</th>
+                    <th>Jurnal &amp; Pelanggan</th>
+                    <th class="num">Debet / Kredit</th>
+                  </tr>
+                </thead>
+                <tbody id="ajp-summary-body"></tbody>
+              </table>
+            </div>
+
+            <div class="aside-box">
+              <strong>Prosedur Lapping &amp; Konfirmasi Piutang (Bab 16):</strong>
+              <ul style="margin:0.35rem 0 0 1.1rem;padding:0;display:grid;gap:0.25rem;">
+                <li>Tingkatkan ukuran sampel konfirmasi positif piutang usaha per tanggal neraca <strong>31 Desember 2023</strong>.</li>
+                <li>Lakukan pengujian <em>Proof of Cash Receipts</em>: bandingkan slip setoran bank dengan Jurnal Penerimaan Kas &amp; Prelisting Penerimaan Kas untuk mendeteksi skema <em>lapping</em>.</li>
+                <li>Periksa penerimaan kas setelah tanggal neraca (<em>subsequent cash receipts</em>) dan dokumen pengiriman pendukung.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- METHODOLOGY & AUDIT PROGRAM REFERENCE -->
+    <section class="methodology-band" aria-label="Metodologi Pengujian Arens Bab 14">
+      <article class="figure-card">
+        <div class="section-head">
+          <span class="index-num">01 · ARAH PENGUJIAN AUDIT (DIRECTION OF TESTS)</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Pengujian Maju (Tracing — Asersi Kelengkapan / Completeness):</strong> Menelusuri dari dokumen sumber fisik pengiriman ke pencatatan akuntansi untuk mendeteksi penjualan yang tidak tercatat (<em>understatement</em>).
+        </p>
+        <div class="flow-diagram">
+          <span class="flow-node is-highlight">BOL Gudang</span>
+          <span>→</span>
+          <span class="flow-node">Faktur Penjualan</span>
+          <span>→</span>
+          <span class="flow-node">Jurnal Penjualan</span>
+          <span>→</span>
+          <span class="flow-node">Buku Besar (401)</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Pengujian Mundur (Vouching — Asersi Keterjadian / Occurrence):</strong> Memeriksa balik dari jurnal dan buku besar ke dokumen pendukung sah untuk membongkar penjualan fiktif / <em>overstatement</em> seperti <strong>INV-23089</strong>.
+        </p>
+        <div class="flow-diagram">
+          <span class="flow-node is-highlight">Buku Besar / Jurnal</span>
+          <span>→</span>
+          <span class="flow-node">Faktur</span>
+          <span>→</span>
+          <span class="flow-node">BOL Fisik</span>
+          <span>→</span>
+          <span class="flow-node">SO &amp; Otorisasi Kredit</span>
+        </div>
+      </article>
+
+      <article class="figure-card">
+        <div class="section-head">
+          <span class="index-num">02 · MATRIKS PROGRAM AUDIT TOC &amp; STOT PT NDU</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Asersi</th>
+                <th>Pengendalian Kunci</th>
+                <th>TOC / STOT Utama</th>
+                <th>Temuan Kasus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Occurrence</strong></td>
+                <td>Faktur dicatat hanya jika ada BOL &amp; SO sah</td>
+                <td>Vouching Jurnal ke BOL &amp; cek duplikasi</td>
+                <td>INV-23089, INV-23091</td>
+              </tr>
+              <tr>
+                <td><strong>Otorisasi Kredit</strong></td>
+                <td>Persetujuan Manajer Kredit &amp; limit ERP</td>
+                <td>Inspeksi Form CA vs Sub-Ledger</td>
+                <td>INV-23090</td>
+              </tr>
+              <tr>
+                <td><strong>Cutoff (Timing)</strong></td>
+                <td>Penagihan segera saat barang dikirim</td>
+                <td>Bandingkan tgl Jurnal vs tgl fisik BOL</td>
+                <td>INV-23092</td>
+              </tr>
+              <tr>
+                <td><strong>Accuracy</strong></td>
+                <td>Harga master &amp; 3-way match kuantitas</td>
+                <td>Rekalkulasi kuantitas × harga vs BOL</td>
+                <td>INV-23093</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <api-shim></api-shim>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
+
+    // =========================================================================
+    // 1. MASTER AUDIT DATA (100% Grounded to PT NDU Source Material)
+    // =========================================================================
+    const STATIONS = {
+      1: {
+        id: 1,
+        code: `STASIUN 01 · PENGENDALIAN KREDIT`,
+        title: `Order Penjualan & Otorisasi Kredit`,
+        desc: `Meja Manajer Kredit (Bpk. Budi). Periksa Customer Order (SO), Form Persetujuan Kredit (CA), dan batas limit piutang pelanggan pada Sub-Ledger sebelum pengiriman disetujui.`,
+        pos: { x: -9.5, z: 6.0 },
+        spawnPos: { x: -6.5, z: 6.0 },
+        color: 0x1f4e5f,
+        sampleIds: [`INV-23088`, `INV-23090`]
+      },
+      2: {
+        id: 2,
+        code: `STASIUN 02 · LOGISTIK & PENGIRIMAN`,
+        title: `Gudang Logistik & Loading Dock`,
+        desc: `Area Mandor Gudang (Bpk. Agus) dan truk pengiriman. Periksa fisik palet kargo, urutan nomor Surat Jalan (Bill of Lading / BOL), tanggal pengiriman aktual, dan kuantitas unit fisik.`,
+        pos: { x: -9.5, z: -6.0 },
+        spawnPos: { x: -6.2, z: -5.8 },
+        color: 0xd99000,
+        sampleIds: [`INV-23089`, `INV-23092`, `INV-23093`]
+      },
+      3: {
+        id: 3,
+        code: `STASIUN 03 · SISTEM ERP & JURNAL`,
+        title: `Penagihan (Billing) & Sistem ERP Akuntansi`,
+        desc: `Terminal ERP Bagian Billing & Akuntansi. Cocokkan entri Jurnal Penjualan Kredit (Akun 401), Buku Besar Piutang Usaha (Akun 120), cek posting ganda, dan uji deteksi skema lapping kas.`,
+        pos: { x: 9.5, z: -6.0 },
+        spawnPos: { x: 6.2, z: -5.8 },
+        color: 0x2b6e52,
+        sampleIds: [`INV-23091`, `INV-23088`]
+      },
+      4: {
+        id: 4,
+        code: `STASIUN 04 · MEJA KERJA AUDITOR`,
+        title: `Stasiun KKP KAP Sunarto & Rekan`,
+        desc: `Pusat konsolidasi Kertas Kerja Pemeriksaan (KKP). Susun evaluasi 5 temuan kasus, verifikasi usulan AJP-01 s/d AJP-04, tinjau Model Risiko Audit (AR = IR × CR × PDR), dan ekspor hasil audit.`,
+        pos: { x: 9.5, z: 6.0 },
+        spawnPos: { x: 6.5, z: 6.0 },
+        color: 0xb42318,
+        sampleIds: []
+      }
+    };
+
+    const SAMPLES = [
+      {
+        id: `INV-23088`,
+        station: 1,
+        date: `12/12/2023`,
+        customerCode: `CUST-001`,
+        customer: `PT Ritel Sejahtera`,
+        limit: 200000000,
+        priorBalance: 150000000,
+        amount: 125000000,
+        paid: 125000000,
+        docs: [
+          { label: `SO-23088 (2.000 unit @ Rp62.500)`, ok: true },
+          { label: `CA-23088 (Bpk. Budi)`, ok: true },
+          { label: `BOL-23088 (12/12/23)`, ok: true },
+          { label: `Pelunasan CR-23045`, ok: true }
+        ],
+        isAnomaly: false,
+        clueNote: `Baseline Valid (3-Way Match): SO, CA, BOL, dan Faktur cocok sempurna; piutang Rp 125jt telah dilunasi 31/12/2023.`,
+        findingTitle: `Valid & Lengkap`,
+        ajpRef: `Tidak Ada`
+      },
+      {
+        id: `INV-23089`,
+        station: 2,
+        date: `18/12/2023`,
+        customerCode: `CUST-002`,
+        customer: `CV Maju Makmur`,
+        limit: 100000000,
+        priorBalance: 80000000,
+        amount: 85000000,
+        paid: 0,
+        docs: [
+          { label: `SO-23089`, ok: true },
+          { label: `CA-23089 (17/12/23)`, ok: true },
+          { label: `TIDAK ADA BOL (Surat Jalan Kosong)`, ok: false }
+        ],
+        isAnomaly: true,
+        clueNote: `Temuan Gudang: Rak pengiriman CV Maju Makmur kosong! Tidak ditemukan Surat Jalan (BOL) untuk INV-23089 senilai Rp 85.000.000.`,
+        findingTitle: `Penjualan Fiktif (Sham Sale)`,
+        expectedAnomaly: `sham_sale`,
+        expectedDirection: `vouching_bol`,
+        expectedAction: `ajp_rev_ar`,
+        expectedAmount: 85000000,
+        ajpRef: `AJP-01`,
+        ajpDesc: `(Dr) Penjualan Kredit / (Cr) Piutang Usaha — CV Maju Makmur (Koreksi penjualan fiktif tanpa BOL)`
+      },
+      {
+        id: `INV-23090`,
+        station: 1,
+        date: `20/12/2023`,
+        customerCode: `CUST-003`,
+        customer: `PT Borneo Jaya`,
+        limit: 150000000,
+        priorBalance: 200000000,
+        amount: 210000000,
+        paid: 100000000,
+        docs: [
+          { label: `SO-23090`, ok: true },
+          { label: `BOL-23090 (20/12/23)`, ok: true },
+          { label: `TIDAK ADA FORM CA (Bypass Limit Rp150jt)`, ok: false }
+        ],
+        isAnomaly: true,
+        clueNote: `Temuan Meja Kredit: Limit kredit PT Borneo Jaya hanya Rp 150jt, saldo akhir mencapai Rp 310jt, namun transaksi Rp 210jt lolos tanpa Form Otorisasi Kredit (CA)!`,
+        findingTitle: `Pelanggaran Limit Kredit`,
+        expectedAnomaly: `credit_bypass`,
+        expectedDirection: `toc_credit`,
+        expectedAction: `no_ajp_cr`,
+        expectedAmount: 0,
+        ajpRef: `Revisi CR`,
+        ajpDesc: `Tanpa AJP pembatalan (barang terkirim); naikkan Control Risk ke Tinggi & perluas TDB konfirmasi piutang`
+      },
+      {
+        id: `INV-23091`,
+        station: 3,
+        date: `28/12/2023`,
+        customerCode: `CUST-004`,
+        customer: `PT Sentosa Abadi`,
+        limit: 250000000,
+        priorBalance: 180000000,
+        amount: 150000000,
+        paid: 0,
+        docs: [
+          { label: `SO-23091 & CA-23091`, ok: true },
+          { label: `1× BOL-23091 (28/12/23)`, ok: true },
+          { label: `DUPLIKAT: 2× Entri Jurnal @ Rp150jt`, ok: false }
+        ],
+        isAnomaly: true,
+        clueNote: `Temuan Terminal ERP: INV-23091 ke PT Sentosa Abadi tercatat 2 kali di Jurnal Penjualan (total Rp 300jt) padahal hanya didukung 1 BOL-23091 senilai Rp 150jt!`,
+        findingTitle: `Pencatatan Ganda (Duplicate Entry)`,
+        expectedAnomaly: `duplicate_entry`,
+        expectedDirection: `duplicate_check`,
+        expectedAction: `ajp_rev_ar`,
+        expectedAmount: 150000000,
+        ajpRef: `AJP-02`,
+        ajpDesc: `(Dr) Penjualan Kredit / (Cr) Piutang Usaha — PT Sentosa Abadi (Koreksi pencatatan ganda faktur)`
+      },
+      {
+        id: `INV-23092`,
+        station: 2,
+        date: `31/12/2023`,
+        customerCode: `CUST-005`,
+        customer: `Toko Mitra Mandiri`,
+        limit: 100000000,
+        priorBalance: 120000000,
+        amount: 95000000,
+        paid: 0,
+        docs: [
+          { label: `SO-23092 & CA-23092 (30/12/23)`, ok: true },
+          { label: `BOL-24001: Dikirim 03/01/2024!`, ok: false }
+        ],
+        isAnomaly: true,
+        clueNote: `Temuan Loading Dock: Palet Toko Mitra Mandiri baru dimuat ke truk pada 03 Januari 2024 (BOL-24001), namun sudah diakui sebagai penjualan 31 Desember 2023!`,
+        findingTitle: `Salah Pisah Batas (Cutoff)`,
+        expectedAnomaly: `cutoff_error`,
+        expectedDirection: `cutoff_compare`,
+        expectedAction: `ajp_rev_ar`,
+        expectedAmount: 95000000,
+        ajpRef: `AJP-03`,
+        ajpDesc: `(Dr) Penjualan Kredit / (Cr) Piutang Usaha — Toko Mitra Mandiri (Koreksi pisah batas Jan 2024)`
+      },
+      {
+        id: `INV-23093`,
+        station: 2,
+        date: `31/12/2023`,
+        customerCode: `CUST-006`,
+        customer: `PT Cahaya Utama`,
+        limit: 100000000,
+        priorBalance: 120000000,
+        amount: 60000000,
+        paid: 0,
+        docs: [
+          { label: `Faktur: 1.000 unit @ Rp60.000 = Rp60jt`, ok: false },
+          { label: `BOL-23093 Fisik: Hanya 100 unit (Rp6jt)!`, ok: false }
+        ],
+        isAnomaly: true,
+        clueNote: `Temuan Fisik Gudang: Faktur menagih 1.000 unit Produk B (Rp 60jt), tetapi palet BOL-23093 hanya mengirim 100 unit (Rp 6jt). Selisih overbilling 900 unit = Rp 54.000.000!`,
+        findingTitle: `Selisih Kuantitas Fisik (Overbilling)`,
+        expectedAnomaly: `quantity_diff`,
+        expectedDirection: `recalc_bol`,
+        expectedAmount: 54000000,
+        expectedAction: `ajp_rev_ar`,
+        ajpRef: `AJP-04`,
+        ajpDesc: `(Dr) Penjualan Kredit / (Cr) Piutang Usaha — PT Cahaya Utama (Koreksi selisih 900 unit)`
+      }
+    ];
+
+    const ANOMALY_SAMPLES = SAMPLES.filter(s => s.isAnomaly);
+
+    const UNADJUSTED_TB = [
+      { code: `101`, name: `Kas dan Bank`, unadjusted: 735000000, type: `asset` },
+      { code: `120`, name: `Piutang Usaha (Accounts Receivable)`, unadjusted: 1575000000, type: `ar` },
+      { code: `121`, name: `Penyisihan Piutang Tak Tertagih`, unadjusted: -57500000, type: `contra` },
+      { code: `401`, name: `Penjualan Kredit (Sales Revenue)`, unadjusted: 1850000000, type: `rev` },
+      { code: `402`, name: `Retur & Pengurangan Harga Penjualan`, unadjusted: -35000000, type: `contra_rev` },
+      { code: `501`, name: `Beban Piutang Tak Tertagih`, unadjusted: 15000000, type: `exp` }
+    ];
+
+    // =========================================================================
+    // 2. PERSISTENT APP STATE
+    // =========================================================================
+    let appState = {
+      activeStation: 1,
+      activeTab: `station`,
+      selectedCaseId: `INV-23089`,
+      flaggedSamples: [],    // sample IDs flagged at stations 1-3
+      verifiedCases: [],     // sample IDs verified at station 4 KKP
+      audioMuted: false,
+      cameraMode: `follow`,  // 'follow' | 'overview'
+      showTouchpad: true
+    };
+
+    // =========================================================================
+    // 3. TONE.JS AUDIO SYNTHESIS ENGINE
+    // =========================================================================
+    const audioEngine = {
+      ready: false,
+      stepSynth: null,
+      fxSynth: null,
+      chordSynth: null,
+      thudSynth: null,
+      lastStepTime: 0,
+
+      async init() {
+        if (this.ready || typeof window.Tone === `undefined`) return;
+        try {
+          await window.Tone.start();
+          this.stepSynth = new window.Tone.MembraneSynth({
+            pitchDecay: 0.02,
+            octaves: 2,
+            envelope: { attack: 0.002, decay: 0.06, sustain: 0, release: 0.03 }
+          }).toDestination();
+          this.stepSynth.volume.value = -20;
+
+          this.fxSynth = new window.Tone.Synth({
+            oscillator: { type: `triangle` },
+            envelope: { attack: 0.005, decay: 0.12, sustain: 0.05, release: 0.18 }
+          }).toDestination();
+          this.fxSynth.volume.value = -14;
+
+          this.chordSynth = new window.Tone.PolySynth(window.Tone.Synth, {
+            oscillator: { type: `sine` },
+            envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.4 }
+          }).toDestination();
+          this.chordSynth.volume.value = -14;
+
+          this.thudSynth = new window.Tone.MembraneSynth({
+            pitchDecay: 0.06,
+            octaves: 3,
+            envelope: { attack: 0.004, decay: 0.14, sustain: 0, release: 0.06 }
+          }).toDestination();
+          this.thudSynth.volume.value = -16;
+
+          this.ready = true;
+          updateAudioUI();
+        } catch (err) {
+          console.warn(`Audio init deferred:`, err);
+        }
+      },
+
+      playStep(nowSec) {
+        if (appState.audioMuted || !this.ready || !this.stepSynth) return;
+        if (nowSec - this.lastStepTime < 0.28) return;
+        this.lastStepTime = nowSec;
+        const pitch = Math.random() > 0.5 ? `G2` : `A2`;
+        this.stepSynth.triggerAttackRelease(pitch, `32n`);
+      },
+
+      playJump() {
+        if (appState.audioMuted || !this.ready || !this.fxSynth) return;
+        this.fxSynth.triggerAttackRelease(`C4`, `16n`);
+      },
+
+      playLand() {
+        if (appState.audioMuted || !this.ready || !this.thudSynth) return;
+        this.thudSynth.triggerAttackRelease(`E1`, `16n`);
+      },
+
+      playCrateBump() {
+        if (appState.audioMuted || !this.ready || !this.thudSynth) return;
+        this.thudSynth.triggerAttackRelease(`G1`, `32n`);
+      },
+
+      playClueFound() {
+        if (appState.audioMuted || !this.ready || !this.chordSynth) return;
+        this.chordSynth.triggerAttackRelease([`C5`, `E5`, `G5`], `8n`);
+      },
+
+      playVerified() {
+        if (appState.audioMuted || !this.ready || !this.chordSynth) return;
+        this.chordSynth.triggerAttackRelease([`D5`, `F#5`, `A5`, `D6`], `4n`);
+      },
+
+      playError() {
+        if (appState.audioMuted || !this.ready || !this.fxSynth) return;
+        this.fxSynth.triggerAttackRelease(`Eb3`, `8n`);
+      },
+
+      playOpenStation() {
+        if (appState.audioMuted || !this.ready || !this.fxSynth) return;
+        this.fxSynth.triggerAttackRelease(`G4`, `32n`);
+      }
+    };
+
+    // =========================================================================
+    // 4. THREE.JS DIORAMA + CANNON-ES RIGID BODY PHYSICS
+    // =========================================================================
+    let scene, camera, renderer;
+    let world;
+    let playerBody, playerMesh, playerParts = {};
+    let isGrounded = false;
+    let walkPhase = 0;
+    let nearStationId = null;
+
+    // Camera orbit parameters
+    let camYaw = 0.0;
+    let camPitch = 0.56;
+    let camDist = 14.5;
+    let camTarget = new THREE.Vector3(0, 1.2, 0);
+    let isDraggingCam = false;
+    let prevPointer = { x: 0, y: 0 };
+
+    // Dynamic rigid bodies synced every frame
+    const dynamicBodies = [];
+    const stationBeacons = {};
+    const labelAnchors = [];
+    let lastCrateSound = 0;
+
+    // Input state
+    const keys = {
+      w: false, a: false, s: false, d: false,
+      shift: false, space: false
+    };
+
+    function createCanvasTexture(drawFn, w = 256, h = 128) {
+      const cvs = document.createElement(`canvas`);
+      cvs.width = w;
+      cvs.height = h;
+      const ctx = cvs.getContext(`2d`);
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function initPhysicsAndScene() {
+      const container = document.getElementById(`diorama-container`);
+      const canvas = document.getElementById(`diorama-canvas`);
+      if (!container || !canvas) return;
+
+      // --- THREE SCENE ---
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf1efe8);
+      scene.fog = new THREE.Fog(0xf1efe8, 34, 68);
+
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 560;
+
+      camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      // --- LIGHTS (Warm Editorial Studio Diorama) ---
+      const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xd9cfb8, 0.9);
+      hemiLight.position.set(0, 22, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfff8eb, 1.35);
+      dirLight.position.set(16, 26, 14);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 65;
+      const d = 22;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdbeaf0, 0.45);
+      fillLight.position.set(-16, 12, -12);
+      scene.add(fillLight);
+
+      // --- CANNON PHYSICS WORLD ---
+      world = new CANNON.World();
+      world.gravity.set(0, -24, 0);
+      world.broadphase = new CANNON.SAPBroadphase(world);
+      world.allowSleep = true;
+
+      const defaultMat = new CANNON.Material(`default`);
+      const playerPhysMat = new CANNON.Material(`player`);
+      const cratePhysMat = new CANNON.Material(`crate`);
+
+      world.addContactMaterial(new CANNON.ContactMaterial(defaultMat, playerPhysMat, {
+        friction: 0.0,
+        restitution: 0.0
+      }));
+      world.addContactMaterial(new CANNON.ContactMaterial(defaultMat, cratePhysMat, {
+        friction: 0.55,
+        restitution: 0.15
+      }));
+      world.addContactMaterial(new CANNON.ContactMaterial(playerPhysMat, cratePhysMat, {
+        friction: 0.25,
+        restitution: 0.05
+      }));
+
+      // --- DIORAMA BASE SLAB ---
+      const floorGeo = new THREE.BoxGeometry(34, 1.2, 26);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0xe6e2d6, roughness: 0.85 });
+      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.position.set(0, -0.6, 0);
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+
+      // Subtle architectural grid on slab
+      const grid = new THREE.GridHelper(32, 32, 0xc4bfb2, 0xd8d3c5);
+      grid.position.y = 0.01;
+      scene.add(grid);
+
+      // Ground physics plane
+      const groundBody = new CANNON.Body({
+        mass: 0,
+        material: defaultMat,
+        shape: new CANNON.Box(new CANNON.Vec3(17, 0.6, 13))
+      });
+      groundBody.position.set(0, -0.6, 0);
+      world.addBody(groundBody);
+
+      // Low perimeter curbs (keep player & crates inside slab)
+      function addStaticBox(w, h, depth, x, y, z, colorHex, castShadow = true) {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, depth),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.72 })
+        );
+        mesh.position.set(x, y, z);
+        mesh.castShadow = castShadow;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+
+        const body = new CANNON.Body({
+          mass: 0,
+          material: defaultMat,
+          shape: new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, depth / 2))
+        });
+        body.position.set(x, y, z);
+        world.addBody(body);
+        return { mesh, body };
+      }
+
+      // Perimeter curbs
+      addStaticBox(34, 0.9, 0.5, 0, 0.45, -13.1, 0x56585c);
+      addStaticBox(34, 0.9, 0.5, 0, 0.45, 13.1, 0x56585c);
+      addStaticBox(0.5, 0.9, 26, -17.1, 0.45, 0, 0x56585c);
+      addStaticBox(0.5, 0.9, 26, 17.1, 0.45, 0, 0x56585c);
+
+      // Central Cutaway Partition Cross (leaves wide walkways)
+      addStaticBox(0.35, 1.8, 6.5, 0, 0.9, -9.2, 0xd8d3c5);
+      addStaticBox(0.35, 1.8, 6.5, 0, 0.9, 9.2, 0xd8d3c5);
+      addStaticBox(9.0, 1.8, 0.35, -11.5, 0.9, 0, 0xd8d3c5);
+      addStaticBox(9.0, 1.8, 0.35, 11.5, 0.9, 0, 0xd8d3c5);
+
+      // Central Hub Emblem & Directional Audit Flow Paths
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.6 });
+      const hubRing = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.04, 32), hubMat);
+      hubRing.position.set(0, 0.02, 0);
+      hubRing.receiveShadow = true;
+      scene.add(hubRing);
+
+      const hubInner = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.7, 1.7, 0.05, 32),
+        new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.5 })
+      );
+      hubInner.position.set(0, 0.025, 0);
+      scene.add(hubInner);
+
+      // Audit Cycle Connecting Lines on Floor
+      function addFloorPath(x1, z1, x2, z2, colorHex) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const angle = Math.atan2(dx, dz);
+        const strip = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.02, len),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7 })
+        );
+        strip.position.set((x1 + x2) / 2, 0.015, (z1 + z2) / 2);
+        strip.rotation.y = angle;
+        strip.receiveShadow = true;
+        scene.add(strip);
+      }
+      addFloorPath(-9.5, 6, -9.5, -6, 0x1f4e5f);   // St1 -> St2 (Forward)
+      addFloorPath(-9.5, -6, 9.5, -6, 0xd99000);   // St2 -> St3 (Tracing)
+      addFloorPath(9.5, -6, 9.5, 6, 0x2b6e52);     // St3 -> St4 (Vouching/KKP)
+      addFloorPath(9.5, 6, -9.5, 6, 0xb42318);     // Loop back
+
+      // --- ZONE FLOOR PADS & BEACONS ---
+      Object.values(STATIONS).forEach(st => {
+        const pad = new THREE.Mesh(
+          new THREE.BoxGeometry(11.5, 0.06, 9.5),
+          new THREE.MeshStandardMaterial({ color: 0xfaf9f5, roughness: 0.9 })
+        );
+        pad.position.set(st.pos.x, 0.03, st.pos.z);
+        pad.receiveShadow = true;
+        scene.add(pad);
+
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(11.7, 0.04, 9.7),
+          new THREE.MeshStandardMaterial({ color: st.color, roughness: 0.7 })
+        );
+        trim.position.set(st.pos.x, 0.015, st.pos.z);
+        scene.add(trim);
+
+        // Floating animated diamond beacon above station
+        const beacon = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.45, 0),
+          new THREE.MeshStandardMaterial({
+            color: st.color,
+            emissive: st.color,
+            emissiveIntensity: 0.35,
+            roughness: 0.3
+          })
+        );
+        beacon.position.set(st.pos.x, 3.6, st.pos.z);
+        beacon.castShadow = true;
+        scene.add(beacon);
+        stationBeacons[st.id] = beacon;
+
+        labelAnchors.push({
+          stationId: st.id,
+          pos: new THREE.Vector3(st.pos.x, 4.35, st.pos.z),
+          text: `0${st.id} · ${st.title.split(` `).slice(0, 3).join(` `)}`
+        });
+      });
+
+      // --- BUILD STATION 1: ORDER PENJUALAN & OTORISASI KREDIT (SW) ---
+      // Desk + Chair + Credit Limit Board + Warning Lamp
+      addStaticBox(3.4, 0.85, 1.5, -10.0, 0.425, 7.2, 0x8b6b4a);
+      // Monitor on desk
+      addStaticBox(0.9, 0.6, 0.12, -10.5, 1.25, 7.0, 0x17181a);
+      // Credit Limit Signboard
+      const boardTex = createCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = `#17181a`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = `#f2b705`;
+        ctx.fillRect(0, 0, w, 26);
+        ctx.fillStyle = `#17181a`;
+        ctx.font = `bold 14px sans-serif`;
+        ctx.fillText(`LIMIT KREDIT (SUB-LEDGER)`, 12, 18);
+        ctx.fillStyle = `#faf9f5`;
+        ctx.font = `13px monospace`;
+        ctx.fillText(`CUST-001 Ritel Sejahtera: 200jt`, 12, 52);
+        ctx.fillStyle = `#ff8a80`;
+        ctx.fillText(`CUST-003 Borneo Jaya: 310jt > 150jt!`, 12, 78);
+        ctx.fillText(`INV-23090: NO CREDIT APPROVAL`, 12, 102);
+      }, 320, 128);
+      const boardMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(3.6, 1.5, 0.16),
+        new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.5 })
+      );
+      boardMesh.position.set(-10.0, 1.85, 9.6);
+      boardMesh.castShadow = true;
+      scene.add(boardMesh);
+      addStaticBox(3.7, 1.6, 0.25, -10.0, 0.8, 9.6, 0x56585c, false);
+
+      // --- BUILD STATION 2: GUDANG LOGISTIK & LOADING DOCK (NW) ---
+      // Raised Loading Dock Platform (Auditor can jump onto it!)
+      addStaticBox(5.2, 0.65, 3.6, -11.5, 0.325, -8.2, 0x9aa0a6);
+      // Step-up ramp/pallet for easy jumping onto dock
+      addStaticBox(1.8, 0.32, 1.6, -8.0, 0.16, -8.2, 0xb08d57);
+
+      // Delivery Truck at Loading Dock edge
+      const truckCab = addStaticBox(2.2, 1.9, 2.2, -14.8, 1.25, -8.2, 0x1f4e5f);
+      const truckBed = addStaticBox(3.4, 2.1, 2.4, -12.0, 1.7, -8.2, 0xfaf9f5);
+      // Truck Wheels
+      const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 16);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.8 });
+      [[-14.8, -7.0], [-14.8, -9.4], [-11.5, -7.0], [-11.5, -9.4]].forEach(([wx, wz]) => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.rotation.x = Math.PI / 2;
+        w.position.set(wx, 0.42, wz);
+        w.castShadow = true;
+        scene.add(w);
+      });
+
+      // Warehouse Shelving Rack (Empty slot for INV-23089!)
+      addStaticBox(0.25, 2.6, 3.2, -13.2, 1.3, -4.0, 0x3b4248);
+      addStaticBox(1.4, 0.12, 3.2, -12.6, 1.1, -4.0, 0xb08d57);
+      addStaticBox(1.4, 0.12, 3.2, -12.6, 2.1, -4.0, 0xb08d57);
+
+      // Dynamic Rigid Body Crates in Warehouse (pushable & jumpable!)
+      function addDynamicCrate(w, h, d, x, y, z, colorHex, labelTxt) {
+        const tex = labelTxt ? createCanvasTexture((ctx, cw, ch) => {
+          ctx.fillStyle = `#${colorHex.toString(16).padStart(6, `0`)}`;
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.strokeStyle = `#17181a`;
+          ctx.lineWidth = 6;
+          ctx.strokeRect(4, 4, cw - 8, ch - 8);
+          ctx.fillStyle = `#17181a`;
+          ctx.font = `bold 24px monospace`;
+          ctx.textAlign = `center`;
+          ctx.fillText(labelTxt, cw / 2, ch / 2 + 8);
+        }, 128, 128) : null;
+
+        const mat = tex
+          ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 })
+          : new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65 });
+
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+
+        const body = new CANNON.Body({
+          mass: 6,
+          material: cratePhysMat,
+          linearDamping: 0.35,
+          angularDamping: 0.45,
+          shape: new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, d / 2))
+        });
+        body.position.set(x, y, z);
+        body.addEventListener(`collide`, (e) => {
+          const v = Math.abs(e.contact.getImpactVelocityAlongNormal());
+          const now = performance.now();
+          if (v > 2.2 && now - lastCrateSound > 180) {
+            lastCrateSound = now;
+            audioEngine.playCrateBump();
+          }
+        });
+        world.addBody(body);
+        dynamicBodies.push({ mesh, body });
+        return { mesh, body };
+      }
+
+      // Crates representing BOL-24001 (Cutoff Jan 2024), BOL-23093 (100 units), and extra warehouse stock
+      addDynamicCrate(0.95, 0.95, 0.95, -9.2, 0.5, -7.8, 0xf2b705, `BOL-24001`);
+      addDynamicCrate(0.85, 0.85, 0.85, -8.1, 0.45, -4.6, 0xd99000, `100 UNIT`);
+      addDynamicCrate(0.8, 0.8, 0.8, -11.4, 0.42, -5.2, 0xc49a6c, `STOK A`);
+      addDynamicCrate(0.75, 0.75, 0.75, -11.4, 1.35, -5.2, 0xc49a6c, `STOK B`);
+      addDynamicCrate(0.85, 0.85, 0.85, -10.5, 1.15, -8.3, 0xe3dac4, `MUAT`);
+
+      // --- BUILD STATION 3: PENAGIHAN & ERP AKUNTANSI (NE) ---
+      // Server Rack + Billing Desk + Dual Invoice Printer
+      addStaticBox(1.4, 2.4, 1.1, 12.6, 1.2, -8.5, 0x17181a);
+      addStaticBox(3.6, 0.85, 1.6, 9.2, 0.425, -6.5, 0x2b6e52);
+      // ERP Screen
+      const erpTex = createCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = `#0e1c16`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = `#4ade80`;
+        ctx.font = `bold 15px monospace`;
+        ctx.fillText(`ERP JURNAL PENJUALAN`, 14, 26);
+        ctx.fillStyle = `#faf9f5`;
+        ctx.font = `13px monospace`;
+        ctx.fillText(`INV-23091 Sentosa  Rp150.000.000`, 14, 58);
+        ctx.fillStyle = `#ff6b6b`;
+        ctx.fillText(`INV-23091 Sentosa  Rp150.000.000 [DUP!]`, 14, 84);
+        ctx.fillStyle = `#f2b705`;
+        ctx.fillText(`TOTAL SALES (401): Rp1.850.000.000`, 14, 112);
+      }, 340, 128);
+      const erpScreen = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 1.4, 0.15),
+        new THREE.MeshStandardMaterial({ map: erpTex, roughness: 0.4 })
+      );
+      erpScreen.position.set(9.2, 1.75, -7.2);
+      erpScreen.castShadow = true;
+      scene.add(erpScreen);
+      // Extra pushable archive box in ERP room
+      addDynamicCrate(0.8, 0.8, 0.8, 11.4, 0.42, -4.5, 0xdedad0, `ARSIP`);
+
+      // --- BUILD STATION 4: STASIUN KKP KAP SUNARTO & REKAN (SE) ---
+      addStaticBox(3.8, 0.85, 1.8, 9.5, 0.425, 6.2, 0x17181a);
+      // Audit Risk & AJP Board
+      const kkpTex = createCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = `#faf9f5`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = `#17181a`;
+        ctx.fillRect(0, 0, w, 28);
+        ctx.fillStyle = `#f2b705`;
+        ctx.font = `bold 14px sans-serif`;
+        ctx.fillText(`KKP KAP SUNARTO & REKAN`, 14, 19);
+        ctx.fillStyle = `#17181a`;
+        ctx.font = `13px monospace`;
+        ctx.fillText(`AR = IR x CR x PDR`, 14, 56);
+        ctx.fillText(`Usulan Koreksi AJP-01 s/d AJP-04`, 14, 82);
+        ctx.fillStyle = `#b42318`;
+        ctx.fillText(`Target Audit: 5 Anomali Penjualan`, 14, 108);
+      }, 320, 128);
+      const kkpBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 1.5, 0.16),
+        new THREE.MeshStandardMaterial({ map: kkpTex, roughness: 0.5 })
+      );
+      kkpBoard.position.set(9.5, 1.85, 9.4);
+      kkpBoard.castShadow = true;
+      scene.add(kkpBoard);
+      addStaticBox(3.5, 1.6, 0.25, 9.5, 0.8, 9.4, 0x56585c, false);
+
+      // Pushable Evidence Binder Crate near KKP
+      addDynamicCrate(0.75, 0.75, 0.75, 6.8, 0.4, 7.6, 0xf2b705, `KKP`);
+
+      // --- BUILD THIRD-PERSON AUDITOR CHARACTER ---
+      playerBody = new CANNON.Body({
+        mass: 55,
+        material: playerPhysMat,
+        fixedRotation: true,
+        linearDamping: 0.12,
+        shape: new CANNON.Sphere(0.48)
+      });
+      playerBody.position.set(0, 1.2, 1.5);
+      world.addBody(playerBody);
+
+      playerBody.addEventListener(`collide`, (e) => {
+        const contactNormal = new CANNON.Vec3();
+        if (e.contact.bi.id === playerBody.id) {
+          e.contact.ni.negate(contactNormal);
+        } else {
+          contactNormal.copy(e.contact.ni);
+        }
+        if (contactNormal.y > 0.45) {
+          if (!isGrounded && playerBody.velocity.y < -3.5) {
+            audioEngine.playLand();
+          }
+          isGrounded = true;
+        }
+      });
+
+      // Articulated Auditor Mesh
+      playerMesh = new THREE.Group();
+      const torsoMat = new THREE.MeshStandardMaterial({ color: 0x1f4e5f, roughness: 0.5 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.65 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.35 });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.36), torsoMat);
+      torso.position.y = 0.88;
+      torso.castShadow = true;
+      playerMesh.add(torso);
+
+      // Gold Auditor Tie
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.42, 0.04), goldMat);
+      tie.position.set(0, 0.88, 0.19);
+      playerMesh.add(tie);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
+      head.position.y = 1.54;
+      head.castShadow = true;
+      playerMesh.add(head);
+
+      // Auditor Cap / Visor
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.54), goldMat);
+      cap.position.set(0, 1.78, 0.04);
+      cap.castShadow = true;
+      playerMesh.add(cap);
+
+      // Limbs
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, 0.26), pantsMat);
+      leftLeg.position.set(-0.16, 0.26, 0);
+      leftLeg.castShadow = true;
+      playerMesh.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, 0.26), pantsMat);
+      rightLeg.position.set(0.16, 0.26, 0);
+      rightLeg.castShadow = true;
+      playerMesh.add(rightLeg);
+
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.22), torsoMat);
+      leftArm.position.set(-0.44, 0.88, 0);
+      leftArm.castShadow = true;
+      playerMesh.add(leftArm);
+
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.22), torsoMat);
+      rightArm.position.set(0.44, 0.88, 0);
+      rightArm.castShadow = true;
+      // Clipboard in right hand
+      const clipboard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.34, 0.26),
+        new THREE.MeshStandardMaterial({ color: 0xfaf9f5, roughness: 0.4 })
+      );
+      clipboard.position.set(0.06, -0.26, 0.14);
+      rightArm.add(clipboard);
+      playerMesh.add(rightArm);
+
+      playerParts = { leftLeg, rightLeg, leftArm, rightArm, head };
+      scene.add(playerMesh);
+
+      // --- POINTER / ORBIT CAMERA HANDLERS ---
+      canvas.addEventListener(`pointerdown`, (e) => {
+        audioEngine.init();
+        isDraggingCam = true;
+        prevPointer.x = e.clientX;
+        prevPointer.y = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener(`pointermove`, (e) => {
+        if (!isDraggingCam) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer.x = e.clientX;
+        prevPointer.y = e.clientY;
+        camYaw -= dx * 0.007;
+        camPitch = Math.max(0.22, Math.min(1.25, camPitch + dy * 0.006));
+      });
+
+      canvas.addEventListener(`pointerup`, (e) => {
+        isDraggingCam = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      canvas.addEventListener(`wheel`, (e) => {
+        e.preventDefault();
+        camDist = Math.max(7.5, Math.min(26, camDist + e.deltaY * 0.01));
+      }, { passive: false });
+
+      window.addEventListener(`resize`, handleResize);
+    }
+
+    function handleResize() {
+      const container = document.getElementById(`diorama-container`);
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth || 800;
+      const h = container.clientHeight || 560;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    // =========================================================================
+    // 5. SIMULATION LOOP (Physics + Character + Camera + Projected Labels)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const elapsedSec = now / 1000;
+
+      if (!world || !playerBody || !playerMesh) return;
+
+      // Grounded safety check via velocity + raycast-like check
+      if (Math.abs(playerBody.velocity.y) < 0.08 && playerBody.position.y < 1.35) {
+        isGrounded = true;
+      }
+
+      // Compute camera-relative movement vector
+      const moveSpeed = keys.shift ? 9.2 : 6.2;
+      let inputX = 0;
+      let inputZ = 0;
+      if (keys.w) inputZ -= 1;
+      if (keys.s) inputZ += 1;
+      if (keys.a) inputX -= 1;
+      if (keys.d) inputX += 1;
+
+      if (inputX !== 0 || inputZ !== 0) {
+        const len = Math.hypot(inputX, inputZ);
+        inputX /= len;
+        inputZ /= len;
+
+        // Rotate input by camYaw
+        const sinY = Math.sin(camYaw);
+        const cosY = Math.cos(camYaw);
+        const worldVx = (inputX * cosY + inputZ * sinY) * moveSpeed;
+        const worldVz = (-inputX * sinY + inputZ * cosY) * moveSpeed;
+
+        playerBody.velocity.x = worldVx;
+        playerBody.velocity.z = worldVz;
+
+        // Face movement direction smoothly
+        const targetAngle = Math.atan2(worldVx, worldVz);
+        let diff = targetAngle - playerMesh.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        playerMesh.rotation.y += diff * Math.min(1, dt * 12);
+
+        // Walk cycle animation & step sound
+        walkPhase += dt * (keys.shift ? 15 : 10.5);
+        const swing = Math.sin(walkPhase) * 0.55;
+        playerParts.leftLeg.rotation.x = swing;
+        playerParts.rightLeg.rotation.x = -swing;
+        playerParts.leftArm.rotation.x = -swing * 0.7;
+        playerParts.rightArm.rotation.x = swing * 0.5;
+        if (isGrounded) audioEngine.playStep(elapsedSec);
+      } else {
+        playerBody.velocity.x *= 0.75;
+        playerBody.velocity.z *= 0.75;
+        playerParts.leftLeg.rotation.x *= 0.8;
+        playerParts.rightLeg.rotation.x *= 0.8;
+        playerParts.leftArm.rotation.x *= 0.8;
+        playerParts.rightArm.rotation.x *= 0.8;
+      }
+
+      // Jump trigger
+      if (keys.space && isGrounded) {
+        playerBody.velocity.y = 8.8;
+        isGrounded = false;
+        audioEngine.playJump();
+      }
+
+      // Step Cannon physics
+      world.step(1 / 60, dt, 3);
+
+      // Respawn safety if ever out of bounds
+      if (playerBody.position.y < -4) {
+        playerBody.position.set(0, 1.5, 1.5);
+        playerBody.velocity.set(0, 0, 0);
+      }
+
+      // Sync player mesh to sphere collider (sphere radius = 0.48)
+      playerMesh.position.set(
+        playerBody.position.x,
+        playerBody.position.y - 0.48,
+        playerBody.position.z
+      );
+
+      // Sync dynamic rigid-body crates
+      for (let i = 0; i < dynamicBodies.length; i++) {
+        const item = dynamicBodies[i];
+        item.mesh.position.copy(item.body.position);
+        item.mesh.quaternion.copy(item.body.quaternion);
+        if (item.body.position.y < -4) {
+          item.body.position.set(-10, 2, -6);
+          item.body.velocity.set(0, 0, 0);
+        }
+      }
+
+      // Animate station beacons
+      Object.entries(stationBeacons).forEach(([id, beacon], idx) => {
+        beacon.rotation.y = elapsedSec * 1.4 + idx;
+        beacon.position.y = 3.5 + Math.sin(elapsedSec * 2.2 + idx) * 0.22;
+      });
+
+      // Proximity detection to 4 Stations
+      let closestId = null;
+      let closestDist = Infinity;
+      Object.values(STATIONS).forEach(st => {
+        const d = Math.hypot(playerBody.position.x - st.pos.x, playerBody.position.z - st.pos.z);
+        if (d < 5.6 && d < closestDist) {
+          closestDist = d;
+          closestId = st.id;
+        }
+      });
+
+      if (closestId !== nearStationId) {
+        nearStationId = closestId;
+        updateZoneHUD();
+      }
+
+      // Camera positioning (Follow vs Diorama Overview)
+      const desiredTarget = appState.cameraMode === `follow`
+        ? new THREE.Vector3(playerMesh.position.x, playerMesh.position.y + 1.35, playerMesh.position.z)
+        : new THREE.Vector3(0, 0.8, 0);
+
+      camTarget.lerp(desiredTarget, Math.min(1, dt * 6.5));
+      const activeDist = appState.cameraMode === `follow` ? camDist : Math.max(camDist, 23);
+
+      const cx = camTarget.x + activeDist * Math.sin(camYaw) * Math.cos(camPitch);
+      const cy = camTarget.y + activeDist * Math.sin(camPitch);
+      const cz = camTarget.z + activeDist * Math.cos(camYaw) * Math.cos(camPitch);
+
+      camera.position.set(cx, cy, cz);
+      camera.lookAt(camTarget);
+
+      renderer.render(scene, camera);
+      updateProjectedLabels();
+
+      // Update coordinates telemetry
+      const tel = document.getElementById(`physics-telemetry`);
+      if (tel) {
+        tel.textContent = `POSISI: (${playerBody.position.x.toFixed(1)}, ${playerBody.position.z.toFixed(1)}) · ${isGrounded ? `PIJAKAN SOLID` : `DI UDARA`}`;
+      }
+    }
+
+    function updateProjectedLabels() {
+      const layer = document.getElementById(`labels-layer`);
+      const container = document.getElementById(`diorama-container`);
+      if (!layer || !container || !camera) return;
+
+      if (layer.childElementCount !== labelAnchors.length) {
+        layer.innerHTML = ``;
+        labelAnchors.forEach(anchor => {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `world-label`;
+          btn.dataset.station = String(anchor.stationId);
+          btn.innerHTML = `<span class="dot-badge"></span><span>${anchor.text}</span>`;
+          btn.addEventListener(`click`, () => {
+            audioEngine.init();
+            selectStation(anchor.stationId, true);
+          });
+          layer.appendChild(btn);
+        });
+      }
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const proj = new THREE.Vector3();
+
+      for (let i = 0; i < labelAnchors.length; i++) {
+        const anchor = labelAnchors[i];
+        const el = layer.children[i];
+        if (!el) continue;
+
+        proj.copy(anchor.pos).project(camera);
+        if (proj.z > 1) {
+          el.classList.add(`hidden`);
+          continue;
+        }
+        el.classList.remove(`hidden`);
+        const sx = (proj.x * 0.5 + 0.5) * w;
+        const sy = (-proj.y * 0.5 + 0.5) * h;
+        el.style.left = `${sx}px`;
+        el.style.top = `${sy}px`;
+
+        el.classList.toggle(`is-near`, nearStationId === anchor.stationId);
+        el.classList.toggle(`is-done`, isStationComplete(anchor.stationId));
+      }
+    }
+
+    // =========================================================================
+    // 6. DOMAIN LOGIC, UI RENDERING & STATE PERSISTENCE
+    // =========================================================================
+    function formatRp(num) {
+      const abs = Math.abs(num);
+      const formatted = abs.toLocaleString(`id-ID`);
+      return num < 0 ? `(Rp ${formatted})` : `Rp ${formatted}`;
+    }
+
+    function isStationComplete(stationId) {
+      if (stationId === 4) {
+        return appState.verifiedCases.length === ANOMALY_SAMPLES.length;
+      }
+      const stSamples = SAMPLES.filter(s => s.station === stationId && s.isAnomaly);
+      return stSamples.length > 0 && stSamples.every(s => appState.flaggedSamples.includes(s.id));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById(`toast-banner`);
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove(`hidden`);
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add(`hidden`);
+      }, 3200);
+    }
+
+    function updateZoneHUD() {
+      const kicker = document.getElementById(`hud-zone-kicker`);
+      const title = document.getElementById(`hud-zone-title`);
+      const hint = document.getElementById(`hud-zone-hint`);
+      const promptBtn = document.getElementById(`btn-hud-interact`);
+      const promptTxt = document.getElementById(`hud-interact-text`);
+
+      if (!kicker || !title || !hint || !promptBtn || !promptTxt) return;
+
+      if (nearStationId && STATIONS[nearStationId]) {
+        const st = STATIONS[nearStationId];
+        kicker.textContent = st.code;
+        title.textContent = st.title;
+        hint.textContent = `Anda berada di area pemeriksaan. Tekan [E] atau klik tombol di bawah untuk membuka berkas.`;
+        promptTxt.textContent = `Tekan [E] Periksa Stasiun 0${st.id}`;
+        promptBtn.classList.remove(`hidden`);
+      } else {
+        kicker.textContent = `ZONA OPERASIONAL PT NDU`;
+        title.textContent = `Koridor Utama — Siklus Penjualan`;
+        hint.textContent = `Berjalan dengan WASD ke salah satu dari 4 stasiun, atau dorong kotak kargo di gudang.`;
+        promptBtn.classList.add(`hidden`);
+      }
+    }
+
+    function selectStation(stationId, teleportPlayer = false) {
+      appState.activeStation = stationId;
+      audioEngine.playOpenStation();
+
+      if (stationId === 4) {
+        setActiveTab(`kkp`);
+      } else {
+        setActiveTab(`station`);
+      }
+
+      if (teleportPlayer && playerBody && STATIONS[stationId]) {
+        const sp = STATIONS[stationId].spawnPos;
+        playerBody.position.set(sp.x, 1.0, sp.z);
+        playerBody.velocity.set(0, 0, 0);
+        nearStationId = stationId;
+        updateZoneHUD();
+      }
+
+      renderAll();
+      saveState();
+    }
+
+    function setActiveTab(tabName) {
+      appState.activeTab = tabName;
+      const tabs = [`station`, `kkp`, `ledger`];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const active = t === tabName;
+        if (btn) {
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        if (panel) {
+          panel.classList.toggle(`hidden`, !active);
+        }
+      });
+    }
+
+    function toggleFlagSample(sampleId) {
+      audioEngine.init();
+      const sample = SAMPLES.find(s => s.id === sampleId);
+      if (!sample) return;
+
+      if (!sample.isAnomaly) {
+        showToast(`${sample.id} adalah transaksi baseline valid (3-Way Match lengkap).`);
+        audioEngine.playOpenStation();
+        return;
+      }
+
+      if (!appState.flaggedSamples.includes(sampleId)) {
+        appState.flaggedSamples.push(sampleId);
+        audioEngine.playClueFound();
+        showToast(`Bukti ${sampleId} (${sample.findingTitle}) dicatat ke KKP!`);
+      } else {
+        showToast(`Bukti ${sampleId} sudah tercatat di KKP.`);
+      }
+      renderAll();
+      saveState();
+    }
+
+    function selectKkpCase(caseId) {
+      appState.selectedCaseId = caseId;
+      const fb = document.getElementById(`kkp-feedback`);
+      if (fb) fb.classList.add(`hidden`);
+
+      // Reset form selections cleanly for next case unless already verified
+      const s = ANOMALY_SAMPLES.find(item => item.id === caseId);
+      const fType = document.getElementById(`input-anomaly-type`);
+      const fDir = document.getElementById(`input-test-direction`);
+      const fAct = document.getElementById(`input-ajp-action`);
+      const fAmt = document.getElementById(`input-ajp-amount`);
+
+      if (s && appState.verifiedCases.includes(caseId)) {
+        if (fType) fType.value = s.expectedAnomaly;
+        if (fDir) fDir.value = s.expectedDirection;
+        if (fAct) fAct.value = s.expectedAction;
+        if (fAmt) fAmt.value = String(s.expectedAmount);
+      } else {
+        if (fType) fType.value = ``;
+        if (fDir) fDir.value = ``;
+        if (fAct) fAct.value = ``;
+        if (fAmt) fAmt.value = ``;
+      }
+
+      renderKkpPanel();
+      saveState();
+    }
+
+    function handleKkpSubmit(e) {
+      e.preventDefault();
+      audioEngine.init();
+      const s = ANOMALY_SAMPLES.find(item => item.id === appState.selectedCaseId);
+      const fb = document.getElementById(`kkp-feedback`);
+      if (!s || !fb) return;
+
+      const vType = document.getElementById(`input-anomaly-type`)?.value || ``;
+      const vDir = document.getElementById(`input-test-direction`)?.value || ``;
+      const vAct = document.getElementById(`input-ajp-action`)?.value || ``;
+      const vAmtRaw = document.getElementById(`input-ajp-amount`)?.value;
+      const vAmt = vAmtRaw === `` ? NaN : Number(vAmtRaw);
+
+      if (!vType || !vDir || !vAct || Number.isNaN(vAmt)) {
+        fb.className = `feedback-box is-error`;
+        fb.textContent = `Lengkapi seluruh 4 kolom verifikasi KKP sebelum menyimpan.`;
+        fb.classList.remove(`hidden`);
+        audioEngine.playError();
+        return;
+      }
+
+      const errors = [];
+      if (vType !== s.expectedAnomaly) errors.push(`klasifikasi temuan`);
+      if (vDir !== s.expectedDirection) errors.push(`arah & prosedur pengujian`);
+      if (vAct !== s.expectedAction) errors.push(`rekomendasi jurnal/respon`);
+      if (vAmt !== s.expectedAmount) errors.push(`nominal koreksi AJP`);
+
+      if (errors.length > 0) {
+        fb.className = `feedback-box is-error`;
+        fb.innerHTML = `<strong>Belum tepat pada:</strong> ${errors.join(`, `)}. Periksa kembali bukti dokumen ${s.id} (${s.customer}) di Stasiun 0${s.station}.`;
+        fb.classList.remove(`hidden`);
+        audioEngine.playError();
+        return;
+      }
+
+      if (!appState.flaggedSamples.includes(s.id)) {
+        appState.flaggedSamples.push(s.id);
+      }
+      if (!appState.verifiedCases.includes(s.id)) {
+        appState.verifiedCases.push(s.id);
+      }
+
+      fb.className = `feedback-box is-success`;
+      fb.innerHTML = `<strong>Terverifikasi (${s.ajpRef})!</strong> ${s.ajpDesc}.`;
+      fb.classList.remove(`hidden`);
+      audioEngine.playVerified();
+      showToast(`${s.id} terverifikasi di KKP (${s.ajpRef})!`);
+
+      renderAll();
+      saveState();
+    }
+
+    function renderTopKPIsAndStations() {
+      const cluesEl = document.getElementById(`kpi-clues`);
+      const verEl = document.getElementById(`kpi-verified`);
+      const ajpTotEl = document.getElementById(`kpi-ajp-total`);
+
+      if (cluesEl) cluesEl.textContent = `${appState.flaggedSamples.length} / 5`;
+      if (verEl) verEl.textContent = `${appState.verifiedCases.length} / 5`;
+
+      const totalAjp = ANOMALY_SAMPLES
+        .filter(s => appState.verifiedCases.includes(s.id))
+        .reduce((acc, s) => acc + s.expectedAmount, 0);
+
+      if (ajpTotEl) {
+        ajpTotEl.textContent = totalAjp > 0 ? `-${formatRp(totalAjp)}` : `Rp 0`;
+        ajpTotEl.classList.toggle(`is-positive`, appState.verifiedCases.length === 5);
+        ajpTotEl.classList.toggle(`is-danger`, totalAjp > 0 && appState.verifiedCases.length < 5);
+      }
+
+      // Station nav cards
+      [1, 2, 3, 4].forEach(id => {
+        const card = document.getElementById(`nav-station-${id}`);
+        const badge = document.getElementById(`badge-st-${id}`);
+        const count = document.getElementById(`count-st-${id}`);
+        if (!card || !badge || !count) return;
+
+        const complete = isStationComplete(id);
+        card.classList.toggle(`is-active`, appState.activeStation === id);
+        card.classList.toggle(`is-complete`, complete);
+
+        if (id === 4) {
+          const vCount = appState.verifiedCases.length;
+          count.textContent = `${vCount}/5 KKP`;
+          if (vCount === 5) {
+            badge.className = `status-chip chip-done`;
+            badge.textContent = `Selesai`;
+          } else if (vCount > 0 || appState.flaggedSamples.length > 0) {
+            badge.className = `status-chip chip-progress`;
+            badge.textContent = `Proses`;
+          } else {
+            badge.className = `status-chip chip-pending`;
+            badge.textContent = `Menunggu Bukti`;
+          }
+        } else {
+          const targetIds = SAMPLES.filter(s => s.station === id && s.isAnomaly).map(s => s.id);
+          const found = targetIds.filter(sid => appState.flaggedSamples.includes(sid)).length;
+          count.textContent = `${found}/${targetIds.length} temuan`;
+          if (found === targetIds.length) {
+            badge.className = `status-chip chip-done`;
+            badge.textContent = `Teridentifikasi`;
+          } else if (found > 0) {
+            badge.className = `status-chip chip-progress`;
+            badge.textContent = `Sebagian`;
+          } else {
+            badge.className = `status-chip chip-pending`;
+            badge.textContent = `Belum Diperiksa`;
+          }
+        }
+      });
+    }
+
+    function renderStationDossier() {
+      const st = STATIONS[appState.activeStation] || STATIONS[1];
+      const codeEl = document.getElementById(`station-dossier-code`);
+      const titleEl = document.getElementById(`station-dossier-title`);
+      const descEl = document.getElementById(`station-dossier-desc`);
+      const container = document.getElementById(`station-sample-container`);
+
+      if (codeEl) codeEl.textContent = st.code;
+      if (titleEl) titleEl.textContent = st.title;
+      if (descEl) descEl.textContent = st.desc;
+      if (!container) return;
+
+      container.innerHTML = ``;
+
+      if (st.id === 4) {
+        const card = document.createElement(`div`);
+        card.className = `sample-card`;
+        card.innerHTML = `
+          <div class="sample-head">
+            <span class="sample-id">KONSOLIDASI KKP KAP SUNARTO</span>
+            <span class="status-chip chip-progress">${appState.verifiedCases.length}/5 Kasus</span>
+          </div>
+          <p style="margin:0;font-size:0.83rem;color:var(--on-surface-variant);">
+            Buka tab <strong>KKP &amp; Usulan AJP</strong> di atas untuk memverifikasi 5 temuan kasus beserta jurnal penyesuaiannya, atau cek tab <strong>Neraca &amp; Risiko</strong> untuk melihat dampak ke laporan keuangan PT NDU.
+          </p>
+        `;
+        const goBtn = document.createElement(`button`);
+        goBtn.type = `button`;
+        goBtn.className = `btn btn-primary btn-sm`;
+        goBtn.textContent = `Buka Lembar Verifikasi KKP →`;
+        goBtn.addEventListener(`click`, () => setActiveTab(`kkp`));
+        card.appendChild(goBtn);
+        container.appendChild(card);
+        return;
+      }
+
+      const relevant = SAMPLES.filter(s => st.sampleIds.includes(s.id));
+      relevant.forEach(s => {
+        const flagged = appState.flaggedSamples.includes(s.id);
+        const card = document.createElement(`div`);
+        card.className = `sample-card ${s.isAnomaly ? (flagged ? `is-anomaly-flagged` : `is-suspect`) : `is-valid-base`}`;
+
+        const docsHtml = s.docs.map(d =>
+          `<span class="doc-chip ${d.ok ? `is-ok` : `is-missing`}">${d.label}</span>`
+        ).join(``);
+
+        card.innerHTML = `
+          <div class="sample-head">
+            <span class="sample-id">${s.id} · ${s.customer} (${s.customerCode})</span>
+            <span class="sample-amount">${formatRp(s.amount)}</span>
+          </div>
+          <div class="sample-meta">
+            <span>Tanggal Jurnal: <strong>${s.date}</strong> · Limit Kredit: <strong>${formatRp(s.limit)}</strong></span>
+            <span>${s.clueNote}</span>
+          </div>
+          <div class="doc-chips">${docsHtml}</div>
+        `;
+
+        if (s.isAnomaly) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = flagged ? `btn btn-secondary btn-sm` : `btn btn-gold btn-sm`;
+          btn.textContent = flagged ? `✓ Bukti Anomali Tercatat di KKP` : `Tandai Temuan Bukti ke KKP`;
+          btn.addEventListener(`click`, () => toggleFlagSample(s.id));
+          card.appendChild(btn);
+        } else {
+          const note = document.createElement(`div`);
+          note.className = `status-chip chip-done`;
+          note.style.width = `fit-content`;
+          note.textContent = `Baseline Kontrol Efektif (Tidak Ada Deviasi)`;
+          card.appendChild(note);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderKkpPanel() {
+      const selector = document.getElementById(`kkp-case-selector`);
+      const detail = document.getElementById(`kkp-case-detail`);
+      if (!selector || !detail) return;
+
+      selector.innerHTML = ``;
+      ANOMALY_SAMPLES.forEach(s => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        const isSel = appState.selectedCaseId === s.id;
+        const isVer = appState.verifiedCases.includes(s.id);
+        btn.className = `case-pill-btn ${isSel ? `is-selected` : ``} ${isVer ? `is-verified` : ``}`;
+        btn.textContent = isVer ? `✓ ${s.id}` : s.id;
+        btn.addEventListener(`click`, () => selectKkpCase(s.id));
+        selector.appendChild(btn);
+      });
+
+      const current = ANOMALY_SAMPLES.find(s => s.id === appState.selectedCaseId) || ANOMALY_SAMPLES[0];
+      const flagged = appState.flaggedSamples.includes(current.id);
+      const verified = appState.verifiedCases.includes(current.id);
+
+      const docsHtml = current.docs.map(d =>
+        `<span class="doc-chip ${d.ok ? `is-ok` : `is-missing`}">${d.label}</span>`
+      ).join(``);
+
+      detail.className = `sample-card ${verified ? `is-anomaly-flagged` : `is-suspect`}`;
+      detail.innerHTML = `
+        <div class="sample-head">
+          <span class="sample-id">${current.id} — ${current.customer}</span>
+          <span class="sample-amount">${formatRp(current.amount)}</span>
+        </div>
+        <div class="sample-meta">
+          <span>Lokasi Bukti: <strong>Stasiun 0${current.station}</strong> · Status Bukti Lapangan: <strong>${flagged ? `Sudah Ditandai` : `Belum Ditandai (Dapat tetap dianalisis)`}</strong></span>
+          <span>${current.clueNote}</span>
+        </div>
+        <div class="doc-chips">${docsHtml}</div>
+      `;
+    }
+
+    function renderLedgerAndRisk() {
+      const tbBody = document.getElementById(`tb-comparison-body`);
+      const ajpBody = document.getElementById(`ajp-summary-body`);
+      const crEl = document.getElementById(`arm-cr`);
+      const pdrEl = document.getElementById(`arm-pdr`);
+      if (!tbBody || !ajpBody) return;
+
+      const totalAjp = ANOMALY_SAMPLES
+        .filter(s => appState.verifiedCases.includes(s.id))
+        .reduce((acc, s) => acc + s.expectedAmount, 0);
+
+      tbBody.innerHTML = ``;
+      UNADJUSTED_TB.forEach(acc => {
+        let adj = 0;
+        if (acc.type === `ar` || acc.type === `rev`) {
+          adj = -totalAjp;
+        }
+        const audited = acc.unadjusted + adj;
+        const tr = document.createElement(`tr`);
+        tr.innerHTML = `
+          <td><strong>${acc.code}</strong> · ${acc.name}</td>
+          <td class="num">${formatRp(acc.unadjusted)}</td>
+          <td class="num" style="color:${adj !== 0 ? `var(--error)` : `var(--on-surface-variant)`};">${adj !== 0 ? formatRp(adj) : `-`}</td>
+          <td class="num"><strong>${formatRp(audited)}</strong></td>
+        `;
+        tbBody.appendChild(tr);
+      });
+
+      const verifiedList = ANOMALY_SAMPLES.filter(s => appState.verifiedCases.includes(s.id));
+      ajpBody.innerHTML = ``;
+      if (verifiedList.length === 0) {
+        ajpBody.innerHTML = `<tr><td colspan="3" style="color:var(--on-surface-variant);text-align:center;padding:1rem;">Belum ada AJP terverifikasi. Kumpulkan bukti di Stasiun 01–03 lalu verifikasi di tab KKP &amp; Usulan AJP.</td></tr>`;
+      } else {
+        verifiedList.forEach(s => {
+          const tr = document.createElement(`tr`);
+          tr.innerHTML = `
+            <td><strong>${s.ajpRef}</strong><br><span class="dossier-meta">${s.id}</span></td>
+            <td>${s.ajpDesc}</td>
+            <td class="num"><strong>${s.expectedAmount > 0 ? formatRp(s.expectedAmount) : `Revisi CR`}</strong></td>
+          `;
+          ajpBody.appendChild(tr);
+        });
+      }
+
+      const creditBypassVerified = appState.verifiedCases.includes(`INV-23090`) || appState.flaggedSamples.includes(`INV-23090`);
+      const highRiskMode = creditBypassVerified || appState.verifiedCases.length >= 2;
+      if (crEl) {
+        crEl.textContent = highRiskMode ? `Tinggi (Maks)` : `Sedang`;
+        crEl.style.color = highRiskMode ? `var(--error)` : `var(--warning)`;
+      }
+      if (pdrEl) {
+        pdrEl.textContent = highRiskMode ? `Rendah (Perluas TDB)` : `Sedang`;
+        pdrEl.style.color = highRiskMode ? `var(--secondary)` : `var(--on-surface)`;
+      }
+    }
+
+    function renderAll() {
+      renderTopKPIsAndStations();
+      renderStationDossier();
+      renderKkpPanel();
+      renderLedgerAndRisk();
+    }
+
+    function updateAudioUI() {
+      const txt = document.getElementById(`audio-status-text`);
+      if (!txt) return;
+      if (appState.audioMuted) {
+        txt.textContent = `Audio: Nonaktif`;
+      } else if (audioEngine.ready) {
+        txt.textContent = `Audio: Aktif`;
+      } else {
+        txt.textContent = `Audio: Siap`;
+      }
+    }
+
+    // =========================================================================
+    // 7. STATE PERSISTENCE (notebookAppApi) & CSV EXPORT
+    // =========================================================================
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeStation: appState.activeStation,
+            activeTab: appState.activeTab,
+            selectedCaseId: appState.selectedCaseId,
+            flaggedSamples: appState.flaggedSamples,
+            verifiedCases: appState.verifiedCases,
+            audioMuted: appState.audioMuted,
+            cameraMode: appState.cameraMode
+          });
+        } catch (err) {
+          console.warn(`Gagal menyimpan state:`, err);
+        }
+      }
+    }
+
+    async function loadState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.activeStation === `number`) appState.activeStation = saved.activeStation;
+            if (typeof saved.activeTab === `string`) appState.activeTab = saved.activeTab;
+            if (typeof saved.selectedCaseId === `string`) appState.selectedCaseId = saved.selectedCaseId;
+            if (Array.isArray(saved.flaggedSamples)) appState.flaggedSamples = saved.flaggedSamples;
+            if (Array.isArray(saved.verifiedCases)) appState.verifiedCases = saved.verifiedCases;
+            if (typeof saved.audioMuted === `boolean`) appState.audioMuted = saved.audioMuted;
+            if (typeof saved.cameraMode === `string`) appState.cameraMode = saved.cameraMode;
+          }
+        } catch (err) {
+          console.warn(`Gagal memuat state:`, err);
+        }
+      }
+    }
+
+    function exportKkpCsv() {
+      const rows = [
+        [`No_Sampel`, `Pelanggan`, `Tanggal`, `Nilai_Faktur_Rp`, `Temuan_Audit`, `Ref_AJP`, `Koreksi_Rp`, `Status_Verifikasi`]
+      ];
+      SAMPLES.forEach(s => {
+        const verified = s.isAnomaly ? (appState.verifiedCases.includes(s.id) ? `Terverifikasi` : `Belum`) : `Valid_Baseline`;
+        const amt = s.isAnomaly ? (s.expectedAmount || 0) : 0;
+        rows.push([
+          s.id,
+          `"${s.customer}"`,
+          s.date,
+          String(s.amount),
+          `"${s.findingTitle}"`,
+          s.ajpRef,
+          String(amt),
+          verified
+        ]);
+      });
+      const csv = rows.map(r => r.join(`,`)).join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `KKP_AJP_PT_NDU_2023.csv`
+        });
+        showToast(`KKP & Usulan AJP diekspor ke CSV.`);
+      } else {
+        const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `KKP_AJP_PT_NDU_2023.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`KKP & Usulan AJP diunduh.`);
+      }
+    }
+
+    // =========================================================================
+    // 8. BIND ALL DOM & KEYBOARD EVENTS (Zero inline HTML handlers)
+    // =========================================================================
+    function bindUIEvents() {
+      // Station top cards
+      [1, 2, 3, 4].forEach(id => {
+        const card = document.getElementById(`nav-station-${id}`);
+        if (card) {
+          card.addEventListener(`click`, () => {
+            audioEngine.init();
+            selectStation(id, true);
+          });
+        }
+      });
+
+      // Panel tabs
+      const tabStation = document.getElementById(`tab-btn-station`);
+      const tabKkp = document.getElementById(`tab-btn-kkp`);
+      const tabLedger = document.getElementById(`tab-btn-ledger`);
+      if (tabStation) tabStation.addEventListener(`click`, () => { setActiveTab(`station`); saveState(); });
+      if (tabKkp) tabKkp.addEventListener(`click`, () => { setActiveTab(`kkp`); saveState(); });
+      if (tabLedger) tabLedger.addEventListener(`click`, () => { setActiveTab(`ledger`); saveState(); });
+
+      // KKP form submit
+      const kkpForm = document.getElementById(`kkp-verify-form`);
+      if (kkpForm) kkpForm.addEventListener(`submit`, handleKkpSubmit);
+
+      // Teleport button
+      const tpBtn = document.getElementById(`btn-teleport-station`);
+      if (tpBtn) {
+        tpBtn.addEventListener(`click`, () => {
+          audioEngine.init();
+          selectStation(appState.activeStation, true);
+        });
+      }
+
+      // HUD Interact button
+      const hudInteract = document.getElementById(`btn-hud-interact`);
+      if (hudInteract) {
+        hudInteract.addEventListener(`click`, () => {
+          audioEngine.init();
+          if (nearStationId) selectStation(nearStationId, false);
+        });
+      }
+
+      // Camera mode & reset
+      const camModeBtn = document.getElementById(`btn-cam-mode`);
+      if (camModeBtn) {
+        camModeBtn.addEventListener(`click`, () => {
+          appState.cameraMode = appState.cameraMode === `follow` ? `overview` : `follow`;
+          camModeBtn.textContent = appState.cameraMode === `follow` ? `Kamera: Ikuti Auditor` : `Kamera: Diorama Penuh`;
+          saveState();
+        });
+      }
+
+      const camResetBtn = document.getElementById(`btn-cam-reset`);
+      if (camResetBtn) {
+        camResetBtn.addEventListener(`click`, () => {
+          camYaw = 0.0;
+          camPitch = 0.56;
+          camDist = 14.5;
+          showToast(`Sudut kamera direset.`);
+        });
+      }
+
+      const togglePadBtn = document.getElementById(`btn-toggle-touchpad`);
+      const vPad = document.getElementById(`virtual-gamepad`);
+      if (togglePadBtn && vPad) {
+        togglePadBtn.addEventListener(`click`, () => {
+          appState.showTouchpad = !appState.showTouchpad;
+          vPad.classList.toggle(`hidden`, !appState.showTouchpad);
+        });
+      }
+
+      // Audio mute toggle
+      const audioBtn = document.getElementById(`btn-audio-toggle`);
+      if (audioBtn) {
+        audioBtn.addEventListener(`click`, async () => {
+          await audioEngine.init();
+          appState.audioMuted = !appState.audioMuted;
+          updateAudioUI();
+          saveState();
+        });
+      }
+
+      // Export CSV
+      const exportBtn = document.getElementById(`btn-export-csv`);
+      if (exportBtn) exportBtn.addEventListener(`click`, exportKkpCsv);
+
+      // Two-step inline Reset Confirmation (No confirm())
+      const resetBtn = document.getElementById(`btn-reset-progress`);
+      const resetLabel = document.getElementById(`reset-btn-label`);
+      if (resetBtn) {
+        resetBtn.addEventListener(`click`, () => {
+          if (resetBtn.dataset.armed !== `true`) {
+            resetBtn.dataset.armed = `true`;
+            if (resetLabel) resetLabel.textContent = `Klik lagi untuk Reset`;
+            clearTimeout(resetBtn._armTimer);
+            resetBtn._armTimer = setTimeout(() => {
+              resetBtn.dataset.armed = `false`;
+              if (resetLabel) resetLabel.textContent = `Reset Simulasi`;
+            }, 3500);
+            return;
+          }
+          resetBtn.dataset.armed = `false`;
+          if (resetLabel) resetLabel.textContent = `Reset Simulasi`;
+          appState.flaggedSamples = [];
+          appState.verifiedCases = [];
+          appState.activeStation = 1;
+          appState.selectedCaseId = `INV-23089`;
+          if (playerBody) {
+            playerBody.position.set(0, 1.2, 1.5);
+            playerBody.velocity.set(0, 0, 0);
+          }
+          const fb = document.getElementById(`kkp-feedback`);
+          if (fb) fb.classList.add(`hidden`);
+          renderAll();
+          saveState();
+          showToast(`Progres simulasi & KKP telah direset.`);
+        });
+      }
+
+      // Virtual Gamepad Hold Events
+      function bindHoldBtn(id, keyName) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const press = (e) => {
+          e.preventDefault();
+          audioEngine.init();
+          keys[keyName] = true;
+          el.classList.add(`is-pressed`);
+        };
+        const release = () => {
+          keys[keyName] = false;
+          el.classList.remove(`is-pressed`);
+        };
+        el.addEventListener(`pointerdown`, press);
+        el.addEventListener(`pointerup`, release);
+        el.addEventListener(`pointerleave`, release);
+        el.addEventListener(`pointercancel`, release);
+      }
+
+      bindHoldBtn(`pad-up`, `w`);
+      bindHoldBtn(`pad-down`, `s`);
+      bindHoldBtn(`pad-left`, `a`);
+      bindHoldBtn(`pad-right`, `d`);
+      bindHoldBtn(`pad-jump`, `space`);
+
+      const padInteract = document.getElementById(`pad-interact`);
+      if (padInteract) {
+        padInteract.addEventListener(`click`, () => {
+          audioEngine.init();
+          if (nearStationId) {
+            selectStation(nearStationId, false);
+          } else {
+            showToast(`Dekati salah satu stasiun untuk memeriksa berkasnya.`);
+          }
+        });
+      }
+
+      // Keyboard WASD + Space + E + R (ignore when typing in form controls)
+      window.addEventListener(`keydown`, (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : ``;
+        if (tag === `input` || tag === `select` || tag === `textarea`) return;
+
+        audioEngine.init();
+        const k = e.key.toLowerCase();
+        if (k === `w` || e.key === `ArrowUp`) { keys.w = true; e.preventDefault(); }
+        if (k === `s` || e.key === `ArrowDown`) { keys.s = true; e.preventDefault(); }
+        if (k === `a` || e.key === `ArrowLeft`) { keys.a = true; e.preventDefault(); }
+        if (k === `d` || e.key === `ArrowRight`) { keys.d = true; e.preventDefault(); }
+        if (e.key === `Shift`) keys.shift = true;
+        if (e.code === `Space`) { keys.space = true; e.preventDefault(); }
+        if (k === `e` && nearStationId) {
+          selectStation(nearStationId, false);
+        }
+        if (k === `r`) {
+          camYaw = 0.0;
+          camPitch = 0.56;
+          camDist = 14.5;
+        }
+      });
+
+      window.addEventListener(`keyup`, (e) => {
+        const k = e.key.toLowerCase();
+        if (k === `w` || e.key === `ArrowUp`) keys.w = false;
+        if (k === `s` || e.key === `ArrowDown`) keys.s = false;
+        if (k === `a` || e.key === `ArrowLeft`) keys.a = false;
+        if (k === `d` || e.key === `ArrowRight`) keys.d = false;
+        if (e.key === `Shift`) keys.shift = false;
+        if (e.code === `Space`) keys.space = false;
+      });
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION BOOTSTRAP
+    // =========================================================================
+    async function boot() {
+      await loadState();
+      initPhysicsAndScene();
+      bindUIEvents();
+
+      const camModeBtn = document.getElementById(`btn-cam-mode`);
+      if (camModeBtn) {
+        camModeBtn.textContent = appState.cameraMode === `follow` ? `Kamera: Ikuti Auditor` : `Kamera: Diorama Penuh`;
+      }
+
+      setActiveTab(appState.activeTab || `station`);
+      selectKkpCase(appState.selectedCaseId || `INV-23089`);
+      renderAll();
+      updateZoneHUD();
+      updateAudioUI();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      requestAnimationFrame(animate);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
