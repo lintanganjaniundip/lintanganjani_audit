@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsitektur Workflow Analisis Sampling Audit - Auditing II</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-header: #334155;
+            --border-color: #334155;
+            --border-focus: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-indigo: #818cf8;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-serif: 'Instrument Serif', Georgia, serif;
+            --font-mono: 'Geist Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            padding: 2.5rem 2rem;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.825rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-blue);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .eyebrow::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-blue);
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-family: var(--font-serif);
+            font-size: 2.75rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            line-height: 1.15;
+        }
+
+        .subtitle {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            max-width: 850px;
+            font-weight: 400;
+        }
+
+        /* Main Diagram Container */
+        .diagram-wrapper {
+            background-color: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            min-width: 1050px;
+        }
+
+        /* Summary Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr 0.9fr;
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 960px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-badge {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .badge-blue { background-color: rgba(56, 189, 248, 0.15); color: var(--accent-blue); }
+        .badge-amber { background-color: rgba(251, 191, 36, 0.15); color: var(--accent-amber); }
+        .badge-emerald { background-color: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); }
+
+        .card-body {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .card-list {
+            list-style: none;
+        }
+
+        .card-list li {
+            position: relative;
+            padding-left: 1.25rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .card-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+        }
+
+        .card-footer {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background-color: rgba(15, 23, 42, 0.6);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Footer / Colophon */
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .colophon-left {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .colophon-tag {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <div class="eyebrow">Auditing II • Pedagogy & Execution Framework</div>
+        <h1>Arsitektur Workflow Analisis Sampling Audit</h1>
+        <p class="subtitle">Sistem alur kerja keputusan sampling audit terintegrasi (3 Fase, 14 Langkah Standar Arens 18th Ed.) untuk pengujian pengendalian, pengujian substantif transaksi, dan pengujian rinci saldo.</p>
+    </header>
+
+    <!-- Main Visual Diagram Container -->
+    <div class="diagram-wrapper">
+        <svg viewBox="0 0 1150 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Marker Arrows -->
+                <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                </marker>
+                <marker id="arrow-emerald" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                </marker>
+                <marker id="arrow-rose" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+                </marker>
+
+                <!-- Filters -->
+                <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
+                </filter>
+            </defs>
+
+            <!-- Swimlane / Phase Background Containers -->
+            <!-- FASE 1: PLANNING -->
+            <rect x="20" y="20" width="340" height="640" rx="10" fill="#1e293b" fill-opacity="0.5" stroke="#334155" stroke-width="1.5"/>
+            <rect x="20" y="20" width="340" height="40" rx="10" fill="#334155" fill-opacity="0.8"/>
+            <text x="35" y="45" font-family="'Geist Mono', monospace" font-size="13" font-weight="600" fill="#38bdf8" letter-spacing="1">FASE 1: PERENCANAAN SAMPEL</text>
+
+            <!-- FASE 2: EXECUTION -->
+            <rect x="380" y="20" width="360" height="640" rx="10" fill="#1e293b" fill-opacity="0.5" stroke="#334155" stroke-width="1.5"/>
+            <rect x="380" y="20" width="360" height="40" rx="10" fill="#334155" fill-opacity="0.8"/>
+            <text x="395" y="45" font-family="'Geist Mono', monospace" font-size="13" font-weight="600" fill="#818cf8" letter-spacing="1">FASE 2: PEMILIHAN & EKSEKUSI</text>
+
+            <!-- FASE 3: EVALUATION & DECISION -->
+            <rect x="760" y="20" width="370" height="640" rx="10" fill="#1e293b" fill-opacity="0.5" stroke="#334155" stroke-width="1.5"/>
+            <rect x="760" y="20" width="370" height="40" rx="10" fill="#334155" fill-opacity="0.8"/>
+            <text x="775" y="45" font-family="'Geist Mono', monospace" font-size="13" font-weight="600" fill="#34d399" letter-spacing="1">FASE 3: EVALUASI & KEPUTUSAN</text>
+
+            <!-- FASE 1 NODES -->
+            <!-- Step 1 & 2 -->
+            <g transform="translate(40, 80)" filter="url(#shadow)">
+                <rect width="300" height="65" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="15" y="25" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#38bdf8">1. Maksud & Kelayakan Sampling</text>
+                <text x="15" y="45" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Tetapkan tujuan pengujian audit & pastikan</text>
+                <text x="15" y="58" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">efektivitas pendekatan sampling.</text>
+            </g>
+
+            <path d="M 190 145 L 190 170" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 3 & 4 -->
+            <g transform="translate(40, 175)" filter="url(#shadow)">
+                <rect width="300" height="75" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#f8fafc">2. Atribut & Definisikan Populasi</text>
+                <text x="15" y="43" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">• Tentukan kondisi penyimpangan (deviasi)</text>
+                <text x="15" y="58" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">• Tetapkan batas populasi & unit sampling</text>
+            </g>
+
+            <path d="M 190 250 L 190 275" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 5 -->
+            <g transform="translate(40, 280)" filter="url(#shadow)">
+                <rect width="300" height="110" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#fbbf24">3. Tetapkan Parameter Toleransi Risiko</text>
+                <text x="15" y="43" font-family="'Geist Mono', monospace" font-size="10" fill="#f8fafc">ARO / ARIA : Risiko Keandalan Overreliance</text>
+                <text x="15" y="60" font-family="'Geist Mono', monospace" font-size="10" fill="#f8fafc">TER / TM   : Tolerable Rate / Misstatement</text>
+                <text x="15" y="77" font-family="'Geist Mono', monospace" font-size="10" fill="#f8fafc">EPER / EAL : Estimasi Deviasi Populasi</text>
+                <text x="15" y="96" font-family="'Inter', sans-serif" font-size="10" font-style="italic" fill="#94a3b8">*Merupakan dasar perhitungan statistik</text>
+            </g>
+
+            <path d="M 190 390 L 190 415" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 6 -->
+            <g transform="translate(40, 420)" filter="url(#shadow)">
+                <rect width="300" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="15" y="25" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#38bdf8">4. Hitung Ukuran Sampel Awal (n)</text>
+                <text x="15" y="45" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Gunakan Tabel Statistik Arens / Formula</text>
+                <text x="15" y="58" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">berdasarkan kombinasi ARO, TER, & EPER.</text>
+            </g>
+
+            <!-- Connector Phase 1 to Phase 2 -->
+            <path d="M 340 455 L 380 455" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+            <!-- FASE 2 NODES -->
+            <!-- Step 7: Selection Methods -->
+            <g transform="translate(400, 80)" filter="url(#shadow)">
+                <rect width="320" height="150" rx="8" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                <text x="15" y="25" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#818cf8">5. Pilih Metodologi Pemilihan Sampel</text>
+
+                <!-- Probabilistic Box -->
+                <rect x="15" y="38" width="140" height="95" rx="5" fill="#1e293b" stroke="#334155"/>
+                <text x="23" y="53" font-family="'Inter', sans-serif" font-size="10" font-weight="700" fill="#38bdf8">Probabilistik:</text>
+                <text x="23" y="68" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">• Acak Sederhana</text>
+                <text x="23" y="82" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">• Sistematis</text>
+                <text x="23" y="96" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">• PPS / MUS</text>
+
+                <!-- Non-Probabilistic Box -->
+                <rect x="165" y="38" width="140" height="95" rx="5" fill="#1e293b" stroke="#334155"/>
+                <text x="173" y="53" font-family="'Inter', sans-serif" font-size="10" font-weight="700" fill="#fbbf24">Nonprobabilistik:</text>
+                <text x="173" y="68" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">• Haphazard</text>
+                <text x="173" y="82" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">• Block Selection</text>
+                <text x="173" y="96" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">• Judgemental</text>
+            </g>
+
+            <path d="M 560 230 L 560 255" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 8: Execution & Testing -->
+            <g transform="translate(400, 260)" filter="url(#shadow)">
+                <rect width="320" height="85" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                <text x="15" y="25" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#f8fafc">6. Pelaksanaan Prosedur Audit</text>
+                <text x="15" y="45" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Lakukan pengujian pada setiap sampel.</text>
+                <text x="15" y="60" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Catat deviasi, kesalahan moneter, atau</text>
+                <text x="15" y="73" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">anomali dokumen yang ditemukan.</text>
+            </g>
+
+            <path d="M 560 345 L 560 370" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 9: Documentation & Evidence -->
+            <g transform="translate(400, 375)" filter="url(#shadow)">
+                <rect width="320" height="75" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#f8fafc">7. Dokumentasi Kertas Kerja (W/P)</text>
+                <text x="15" y="43" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Susun Lead Schedule, deskripsi tick marks,</text>
+                <text x="15" y="58" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">serta verifikasi silang ke General Ledger.</text>
+            </g>
+
+            <!-- Connector Phase 2 to Phase 3 -->
+            <path d="M 720 412 L 780 412" stroke="#818cf8" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+            <!-- FASE 3 NODES -->
+            <!-- Step 10: Generalization & CUER -->
+            <g transform="translate(780, 80)" filter="url(#shadow)">
+                <rect width="330" height="90" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#34d399">8. Hitung SER & Generalisasi (CUER)</text>
+                <text x="15" y="43" font-family="'Geist Mono', monospace" font-size="10" fill="#f8fafc">SER  = Deviasi Sampel / Ukuran Sampel (n)</text>
+                <text x="15" y="60" font-family="'Geist Mono', monospace" font-size="10" fill="#f8fafc">CUER = SER + Sampling Risk Allowance</text>
+                <text x="15" y="77" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8">*CUER: Computed Upper Exception Rate</text>
+            </g>
+
+            <path d="M 945 170 L 945 195" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 11: Anomaly & Cause Analysis -->
+            <g transform="translate(780, 200)" filter="url(#shadow)">
+                <rect width="330" height="65" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#f8fafc">9. Analisis Sifat & Penyebab Deviasi</text>
+                <text x="15" y="43" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Klasifikasikan deviasi: Keteledoran Sistemik</text>
+                <text x="15" y="56" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">vs. Indikasi Kecurangan (Fraud Brainstorming).</text>
+            </g>
+
+            <path d="M 945 265 L 945 290" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Step 12: Decision Gate (Diamond / Octagon) -->
+            <g transform="translate(780, 295)" filter="url(#shadow)">
+                <polygon points="165,0 330,45 165,90 0,45" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+                <text x="165" y="40" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#fbbf24" text-anchor="middle">APAKAH CUER ≤ TER ?</text>
+                <text x="165" y="56" font-family="'Geist Mono', monospace" font-size="10" fill="#94a3b8" text-anchor="middle">(Atau Upper Misstatement ≤ TM)</text>
+            </g>
+
+            <!-- YES PATH -->
+            <path d="M 945 385 L 945 425" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-emerald)"/>
+            <text x="955" y="405" font-family="'Geist Mono', monospace" font-size="11" font-weight="700" fill="#34d399">YA</text>
+
+            <g transform="translate(780, 430)" filter="url(#shadow)">
+                <rect width="330" height="75" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#34d399">POPULASI DITERIMA (ACCEPT)</text>
+                <text x="15" y="43" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">• Pengendalian internal dinilai efektif.</text>
+                <text x="15" y="58" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">• Pertahankan Assessed Control Risk rendah.</text>
+            </g>
+
+            <!-- NO PATH / REJECT LOOP -->
+            <path d="M 780 340 L 730 340 L 730 575 L 780 575" stroke="#f43f5e" stroke-width="2" fill="none" marker-end="url(#arrow-rose)"/>
+            <text x="740" y="332" font-family="'Geist Mono', monospace" font-size="11" font-weight="700" fill="#f43f5e">TIDAK</text>
+
+            <g transform="translate(780, 535)" filter="url(#shadow)">
+                <rect width="330" height="95" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5"/>
+                <text x="15" y="23" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#f43f5e">POPULASI DITOLAK (REMEDIATION LOOP)</text>
+                <text x="15" y="41" font-family="'Inter', sans-serif" font-size="10" fill="#f8fafc">1. Naikkan Assessed Control Risk (Tingkatkan Risiko)</text>
+                <text x="15" y="56" font-family="'Inter', sans-serif" font-size="10" fill="#f8fafc">2. Perluas Ukuran Sampel / Eksekusi Re-sampling</text>
+                <text x="15" y="71" font-family="'Inter', sans-serif" font-size="10" fill="#f8fafc">3. Perluas Pengujian Substantif Rinci Saldo</text>
+                <text x="15" y="86" font-family="'Inter', sans-serif" font-size="10" fill="#f8fafc">4. Terbitkan Management Letter / Anomali Log</text>
+            </g>
+
+            <!-- Feedback Loop Arrow back to Phase 1 -->
+            <path d="M 780 600 L 210 600 L 210 500" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4,4" fill="none" marker-end="url(#arrow-rose)"/>
+            <text x="460" y="593" font-family="'Geist Mono', monospace" font-size="10" fill="#f43f5e">Re-kalibrasi Parameter & Perluasan Sampel</text>
+        </svg>
+    </div>
+
+    <!-- Summary Cards Grid -->
+    <div class="cards-grid">
+        <!-- Card 1 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" style="min-width:0"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Parameter Utama
+                </span>
+                <span class="card-badge badge-blue">Fase 1</span>
+            </div>
+            <div class="card-body">
+                <ul class="card-list">
+                    <li><strong>ARO / ARIA:</strong> Tingkat risiko auditor menerima pengendalian yang tidak efektif (biasanya 5%–10%).</li>
+                    <li><strong>TER / TM:</strong> Batas penyimpangan maksimum yang masih dapat ditoleransi dalam populasi.</li>
+                    <li><strong>EPER:</strong> Estimasi tingkat penyimpangan sebelum pengujian dimulai.</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                Formula: n = f(ARO, TER, EPER)
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" style="min-width:0"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    Aturan Pemilihan Metodologi
+                </span>
+                <span class="card-badge badge-amber">Fase 2</span>
+            </div>
+            <div class="card-body">
+                <ul class="card-list">
+                    <li><strong>Statistical Sampling:</strong> Mengukur risiko sampling secara kuantitatif (Attributes & MUS).</li>
+                    <li><strong>Nonstatistical Sampling:</strong> Mengandalkan <em>professional judgment</em> auditor secara kualitatif.</li>
+                    <li><strong>Unit Sampling:</strong> Berupa nomor dokumen (Faktur/PO) atau nilai nominal rupiah (MUS).</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                Tujuan: Representatif & Bebas Bias
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" style="min-width:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Decision Engine & Loop
+                </span>
+                <span class="card-badge badge-emerald">Fase 3</span>
+            </div>
+            <div class="card-body">
+                <ul class="card-list">
+                    <li><strong>Generalisasi (CUER):</strong> Perhitungan SER + <em>Sampling Risk Allowance</em>.</li>
+                    <li><strong>Evaluasi Ambang Batas:</strong> Jika CUER &gt; TER, populasi ditolak secara otomatis.</li>
+                    <li><strong>Mitigasi Loop:</strong> Perluasan pengujian substantif rinci saldo akun (Details of Balances).</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                Kriteria: CUER ≤ TER
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer / Colophon -->
+    <footer>
+        <div class="colophon-left">
+            <span>MATA KULIAH: <strong class="colophon-tag">AUDITING II</strong></span>
+            <span>REFERENSI: <strong class="colophon-tag">Arens et al. (18th Ed. Bab 15 & 17)</strong></span>
+        </div>
+        <div>
+            <span>OBE & HOTS ALIGNED • VERSION 1.0</span>
+        </div>
+    </footer>
+
+</body>
+</html>
